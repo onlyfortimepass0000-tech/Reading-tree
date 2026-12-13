@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reading Tree Stock</title><style>
+:root{--g:#1f6f50;--gl:#e7f3ed;--r:#dc2626;--m:#6b7a73;--b:#e5ebe8}*{box-sizing:border-box;margin:0}
+body{font:15px system-ui,sans-serif;background:#f6f8f7;color:#1c2b25}
+header{background:linear-gradient(135deg,#1f6f50,#2f9468);color:#fff;padding:20px 20px 0}
+h1{font-size:22px}header p{opacity:.8;font-size:13px;margin:2px 0 14px}
+nav{display:flex;gap:4px;overflow-x:auto}nav button{background:0;border:0;color:#d6efe3;padding:10px 14px;font:600 14px system-ui;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}nav button.on{background:#f6f8f7;color:var(--g)}
+main{max-width:900px;margin:auto;padding:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.c{background:#fff;border:1px solid var(--b);border-radius:14px;padding:16px}.c b{font-size:28px;display:block}.c span{color:var(--m);font-size:13px}.c.w{background:#fff3f3;border-color:#f5b5b5}
+h2{font-size:16px;margin:18px 0 8px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--b);border-radius:14px;overflow:hidden}
+th,td{padding:10px;text-align:center;border-bottom:1px solid var(--b)}th{background:var(--gl);color:var(--g);font-size:13px}td:first-child,th:first-child{text-align:left}
+.q{display:inline-flex;align-items:center;gap:6px}.q button,.bt{border:1px solid var(--b);background:#fff;cursor:pointer}.q button{width:26px;height:26px;border-radius:50%;font-size:16px}
+.bt{padding:5px 12px;border-radius:8px;font-weight:600;color:var(--g)}
+.lo{color:var(--r);font-weight:700}.ok{color:var(--g);font-weight:700}
+.tag{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--gl);color:var(--g)}.tag.r{background:#fde8e8;color:var(--r)}
+.note{color:var(--m);font-size:12px;margin-top:10px}
+</style></head><body>
+<header><h1>🌳 Reading Tree</h1><p>Uniform · Books · Story Library — stock tracker (demo)</p>
+<nav id="nav"></nav></header><main id="m"></main>
+<script>
+const MIN=5,SZ=[16,18,20,22,24],IT=['T-shirt','Shorts','Tie','PT Dress'];
+const D=()=>new Date().toISOString().slice(0,10),ago=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+let S=JSON.parse(localStorage.rt||'null')||{
+ u:Object.fromEntries(IT.map((i,k)=>[i,Object.fromEntries(SZ.map((s,j)=>[s,[12,3,20,8,15,2,9,4,18,7][(k*5+j)%10]]))])),
+ b:[['Nursery','Alphabet Workbook',14],['Nursery','Number Fun',3],['LKG','English Reader 1',22],['LKG','Maths Magic',9],['UKG','English Reader 2',4],['UKG','EVS Explorer',17],['UKG','Hindi Varnamala',11]].map(([c,n,q])=>({c,n,q})),
+ s:['The Hungry Caterpillar','Goldilocks','Little Red Hen','The Ugly Duckling','Panchatantra Tales','Tenali Raman','Birbal Stories','The Lion & Mouse','Three Little Pigs','Jack & Beanstalk','Cinderella','Rapunzel','The Gingerbread Man','Chhota Bheem','Hanuman Tales','Ganesha Story','Snow White','Pinocchio'].map((t,i)=>({t,to:i==2?'Aarav (Nursery)':i==6?'Diya (LKG)':null,d:i==2?ago(10):i==6?ago(2):null})),
+ l:[]};
+let tab='Dashboard';const save=()=>{localStorage.rt=JSON.stringify(S);draw()};
+const log=x=>S.l.unshift(D()+' · '+x);
+const low=()=>{let a=[];for(const i in S.u)for(const z in S.u[i])if(S.u[i][z]<MIN)a.push(i+' size '+z+': '+S.u[i][z]);S.b.filter(b=>b.q<MIN).forEach(b=>a.push(b.n+' ('+b.c+'): '+b.q));return a};
+const od=()=>S.s.filter(s=>s.to&&(Date.now()-new Date(s.d))/864e5>7);
+function adj(i,z,d){S.u[i][z]=Math.max(0,S.u[i][z]+d);log((d<0?'Issued 1 ':'Added 1 ')+i+' size '+z);save()}
+function badj(k,d){S.b[k].q=Math.max(0,S.b[k].q+d);log((d<0?'Sold/issued 1 ':'Added 1 ')+S.b[k].n);save()}
+function lend(k){const n=prompt('Student name & class?');if(!n)return;S.s[k].to=n;S.s[k].d=D();log(S.s[k].t+' lent to '+n);save()}
+function ret(k){log(S.s[k].t+' returned by '+S.s[k].to);S.s[k].to=null;S.s[k].d=null;save()}
+function reset(){if(confirm('Reset demo data?')){delete localStorage.rt;location.reload()}}
+function draw(){
+ nav.innerHTML=['Dashboard','Uniforms','Books','Story Library','History'].map(t=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';draw()">${t}</button>`).join('');
+ const L=low(),O=od(),out=S.s.filter(s=>s.to).length,tu=Object.values(S.u).reduce((a,v)=>a+Object.values(v).reduce((x,y)=>x+y,0),0);
+ let h='';
+ if(tab=='Dashboard')h=`<div class="cards"><div class="c"><b>${tu}</b><span>Uniform pieces</span></div><div class="c"><b>${S.b.reduce((a,b)=>a+b.q,0)}</b><span>Books in stock</span></div><div class="c"><b>${out}/${S.s.length}</b><span>Story books lent out</span></div><div class="c ${L.length?'w':''}"><b>${L.length}</b><span>Low-stock alerts</span></div></div>
+ <h2>⚠️ Needs reordering</h2><table>${L.map(x=>`<tr><td>${x}</td><td><span class="tag r">Low</span></td></tr>`).join('')||'<tr><td>All good ✅</td></tr>'}</table>
+ <h2>📕 Overdue story books</h2><table>${O.map(s=>`<tr><td>${s.t}</td><td>${s.to}</td><td><span class="tag r">since ${s.d}</span></td></tr>`).join('')||'<tr><td>None overdue ✅</td></tr>'}</table>
+ <p class="note">Alert when stock is below ${MIN}. Overdue = story book out for more than 7 days.</p>`;
+ if(tab=='Uniforms')h=`<table><tr><th>Item \ Size</th>${SZ.map(z=>`<th>${z}</th>`).join('')}</tr>${IT.map(i=>`<tr><td><b>${i}</b></td>${SZ.map(z=>{const q=S.u[i][z];return`<td><div class="q"><button onclick="adj('${i}',${z},-1)">−</button><span class="${q<MIN?'lo':'ok'}">${q}</span><button onclick="adj('${i}',${z},1)">+</button></div></td>`}).join('')}</tr>`).join('')}</table><p class="note">− = issued to a student, + = new stock received. Red = below ${MIN}.</p>`;
+ if(tab=='Books')h=`<table><tr><th>Class</th><th>Book</th><th>Stock</th></tr>${S.b.map((b,k)=>`<tr><td>${b.c}</td><td>${b.n}</td><td><div class="q"><button onclick="badj(${k},-1)">−</button><span class="${b.q<MIN?'lo':'ok'}">${b.q}</span><button onclick="badj(${k},1)">+</button></div></td></tr>`).join('')}</table>`;
+ if(tab=='Story Library')h=`<table><tr><th>Story book</th><th>Status</th><th></th></tr>${S.s.map((s,k)=>`<tr><td>${s.t}</td><td>${s.to?`<span class="tag ${od().includes(s)?'r':''}">${s.to} · ${s.d}</span>`:'<span class="tag">Available</span>'}</td><td>${s.to?`<button class="bt" onclick="ret(${k})">Return</button>`:`<button class="bt" onclick="lend(${k})">Lend</button>`}</td></tr>`).join('')}</table>`;
+ if(tab=='History')h=`<table>${S.l.map(x=>`<tr><td>${x}</td></tr>`).join('')||'<tr><td>No activity yet — try issuing a uniform.</td></tr>'}</table><p class="note"><a href="#" onclick="reset();return false">Reset demo data</a></p>`;
+ m.innerHTML=h}
+draw();
+</script></body></html>
