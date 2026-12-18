@@ -20,32 +20,27 @@ th,td{padding:10px;text-align:center;border-bottom:1px solid var(--b)}th{backgro
 <nav id="nav"></nav></header><main id="m"></main>
 <script>
 const MIN=5,SZ=[16,18,20,22,24],IT=['T-shirt','Shorts','Tie','PT Dress'];
+const BK=[['Krishna and Kalia Nag',9],['Yashoda Maiyya’s Lala',11],['Krishna and Sudama',8],['A Cloud Named Fluff',12],['Squicky’s Winter Adventure',19],['Natkhat Kanhaiya',10],['Birth of Kanuaa',7],['Pepper & the Ladybug',5],['Baby Bear’s Adventure',3],['Crabby',1],['Muttaachan',4],['The Magical Diwali',10],['Finger Rhymes',4],['The Girl Who Lit a Hundred Lamps',4],['The Little Birdo',1],['Nursery Rhyme Stories',20]];
 const D=()=>new Date().toISOString().slice(0,10),ago=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
-let S=JSON.parse(localStorage.rt||'null')||{
- u:Object.fromEntries(IT.map((i,k)=>[i,Object.fromEntries(SZ.map((s,j)=>[s,[12,3,20,8,15,2,9,4,18,7][(k*5+j)%10]]))])),
- b:[['Nursery','Alphabet Workbook',14],['Nursery','Number Fun',3],['LKG','English Reader 1',22],['LKG','Maths Magic',9],['UKG','English Reader 2',4],['UKG','EVS Explorer',17],['UKG','Hindi Varnamala',11]].map(([c,n,q])=>({c,n,q})),
- s:['The Hungry Caterpillar','Goldilocks','Little Red Hen','The Ugly Duckling','Panchatantra Tales','Tenali Raman','Birbal Stories','The Lion & Mouse','Three Little Pigs','Jack & Beanstalk','Cinderella','Rapunzel','The Gingerbread Man','Chhota Bheem','Hanuman Tales','Ganesha Story','Snow White','Pinocchio'].map((t,i)=>({t,to:i==2?'Aarav (Nursery)':i==6?'Diya (LKG)':null,d:i==2?ago(10):i==6?ago(2):null})),
- l:[]};
-let tab='Dashboard';const save=()=>{localStorage.rt=JSON.stringify(S);draw()};
-const log=x=>S.l.unshift(D()+' · '+x);
-const low=()=>{let a=[];for(const i in S.u)for(const z in S.u[i])if(S.u[i][z]<MIN)a.push(i+' size '+z+': '+S.u[i][z]);S.b.filter(b=>b.q<MIN).forEach(b=>a.push(b.n+' ('+b.c+'): '+b.q));return a};
-const od=()=>S.s.filter(s=>s.to&&(Date.now()-new Date(s.d))/864e5>7);
+let S=JSON.parse(localStorage.rt2||'null');
+if(!S){S={u:Object.fromEntries(IT.map((i,k)=>[i,Object.fromEntries(SZ.map((s,j)=>[s,[12,3,20,8,15,2,9,4,18,7][(k*5+j)%10]]))])),s:BK.map(([t,q])=>({t,q,o:[]})),l:[]};
+ S.s[0].o.push({to:'Aarav (Nursery)',d:ago(10)});S.s[5].o.push({to:'Diya (LKG)',d:ago(2)});S.s[9].o.push({to:'Kabir (UKG)',d:ago(3)})}
+let tab='Dashboard';const save=()=>{localStorage.rt2=JSON.stringify(S);draw()};
+const log=x=>S.l.unshift(D()+' · '+x),av=s=>s.q-s.o.length,old=r=>(Date.now()-new Date(r.d))/864e5>7;
+const low=()=>{let a=[];for(const i in S.u)for(const z in S.u[i])if(S.u[i][z]<MIN)a.push(i+' size '+z+': '+S.u[i][z]);S.s.filter(s=>av(s)<1).forEach(s=>a.push(s.t+': no copies left'));return a};
+const od=()=>{let a=[];S.s.forEach(s=>s.o.forEach(r=>{if(old(r))a.push([s.t,r.to,r.d])}));return a};
 function adj(i,z,d){S.u[i][z]=Math.max(0,S.u[i][z]+d);log((d<0?'Issued 1 ':'Added 1 ')+i+' size '+z);save()}
-function badj(k,d){S.b[k].q=Math.max(0,S.b[k].q+d);log((d<0?'Sold/issued 1 ':'Added 1 ')+S.b[k].n);save()}
-function lend(k){const n=prompt('Student name & class?');if(!n)return;S.s[k].to=n;S.s[k].d=D();log(S.s[k].t+' lent to '+n);save()}
-function ret(k){log(S.s[k].t+' returned by '+S.s[k].to);S.s[k].to=null;S.s[k].d=null;save()}
-function reset(){if(confirm('Reset demo data?')){delete localStorage.rt;location.reload()}}
+function sadj(k,d){S.s[k].q=Math.max(S.s[k].o.length,S.s[k].q+d);log((d<0?'Removed 1 copy of ':'Added 1 copy of ')+S.s[k].t);save()}
+function lend(k){if(av(S.s[k])<1)return alert('No copies left');const n=prompt('Student name & class?');if(!n)return;S.s[k].o.push({to:n,d:D()});log(S.s[k].t+' lent to '+n);save()}
+function ret(k,j){const r=S.s[k].o.splice(j,1)[0];log(S.s[k].t+' returned by '+r.to);save()}
+function reset(){if(confirm('Reset demo data?')){delete localStorage.rt2;location.reload()}}
 function draw(){
- nav.innerHTML=['Dashboard','Uniforms','Books','Story Library','History'].map(t=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';draw()">${t}</button>`).join('');
- const L=low(),O=od(),out=S.s.filter(s=>s.to).length,tu=Object.values(S.u).reduce((a,v)=>a+Object.values(v).reduce((x,y)=>x+y,0),0);
+ nav.innerHTML=['Dashboard','Uniforms','Story Books','History'].map(t=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';draw()">${t}</button>`).join('');
+ const L=low(),O=od(),out=S.s.reduce((a,s)=>a+s.o.length,0),tu=Object.values(S.u).reduce((a,v)=>a+Object.values(v).reduce((x,y)=>x+y,0),0);
  let h='';
- if(tab=='Dashboard')h=`<div class="cards"><div class="c"><b>${tu}</b><span>Uniform pieces</span></div><div class="c"><b>${S.b.reduce((a,b)=>a+b.q,0)}</b><span>Books in stock</span></div><div class="c"><b>${out}/${S.s.length}</b><span>Story books lent out</span></div><div class="c ${L.length?'w':''}"><b>${L.length}</b><span>Low-stock alerts</span></div></div>
- <h2>⚠️ Needs reordering</h2><table>${L.map(x=>`<tr><td>${x}</td><td><span class="tag r">Low</span></td></tr>`).join('')||'<tr><td>All good ✅</td></tr>'}</table>
- <h2>📕 Overdue story books</h2><table>${O.map(s=>`<tr><td>${s.t}</td><td>${s.to}</td><td><span class="tag r">since ${s.d}</span></td></tr>`).join('')||'<tr><td>None overdue ✅</td></tr>'}</table>
- <p class="note">Alert when stock is below ${MIN}. Overdue = story book out for more than 7 days.</p>`;
- if(tab=='Uniforms')h=`<table><tr><th>Item \ Size</th>${SZ.map(z=>`<th>${z}</th>`).join('')}</tr>${IT.map(i=>`<tr><td><b>${i}</b></td>${SZ.map(z=>{const q=S.u[i][z];return`<td><div class="q"><button onclick="adj('${i}',${z},-1)">−</button><span class="${q<MIN?'lo':'ok'}">${q}</span><button onclick="adj('${i}',${z},1)">+</button></div></td>`}).join('')}</tr>`).join('')}</table><p class="note">− = issued to a student, + = new stock received. Red = below ${MIN}.</p>`;
- if(tab=='Books')h=`<table><tr><th>Class</th><th>Book</th><th>Stock</th></tr>${S.b.map((b,k)=>`<tr><td>${b.c}</td><td>${b.n}</td><td><div class="q"><button onclick="badj(${k},-1)">−</button><span class="${b.q<MIN?'lo':'ok'}">${b.q}</span><button onclick="badj(${k},1)">+</button></div></td></tr>`).join('')}</table>`;
- if(tab=='Story Library')h=`<table><tr><th>Story book</th><th>Status</th><th></th></tr>${S.s.map((s,k)=>`<tr><td>${s.t}</td><td>${s.to?`<span class="tag ${od().includes(s)?'r':''}">${s.to} · ${s.d}</span>`:'<span class="tag">Available</span>'}</td><td>${s.to?`<button class="bt" onclick="ret(${k})">Return</button>`:`<button class="bt" onclick="lend(${k})">Lend</button>`}</td></tr>`).join('')}</table>`;
+ if(tab=='Dashboard')h=`<div class="cards"><div class="c"><b>${tu}</b><span>Uniform pieces</span></div><div class="c"><b>${S.s.reduce((a,s)=>a+s.q,0)}</b><span>Story book copies</span></div><div class="c"><b>${out}</b><span>Copies lent out</span></div><div class="c ${L.length?'w':''}"><b>${L.length}</b><span>Low-stock alerts</span></div></div><h2>⚠️ Needs reordering</h2><table>${L.map(x=>`<tr><td>${x}</td><td><span class="tag r">Low</span></td></tr>`).join('')||'<tr><td>All good ✅</td></tr>'}</table><h2>📕 Overdue story books</h2><table>${O.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="tag r">since ${r[2]}</span></td></tr>`).join('')||'<tr><td>None overdue ✅</td></tr>'}</table><p class="note">Uniform alert below ${MIN} pieces. Story book alert when no copies are left. Overdue = out for more than 7 days.</p>`;
+ if(tab=='Uniforms')h=`<table><tr><th>Item / Size</th>${SZ.map(z=>`<th>${z}</th>`).join('')}</tr>${IT.map(i=>`<tr><td><b>${i}</b></td>${SZ.map(z=>{const q=S.u[i][z];return`<td><div class="q"><button onclick="adj('${i}',${z},-1)">−</button><span class="${q<MIN?'lo':'ok'}">${q}</span><button onclick="adj('${i}',${z},1)">+</button></div></td>`}).join('')}</tr>`).join('')}</table><p class="note">− = issued to a student, + = new stock received. Red = below ${MIN}.</p>`;
+ if(tab=='Story Books')h=`<table><tr><th>Book</th><th>Available / Total</th><th>Lent to</th><th></th></tr>${S.s.map((s,k)=>`<tr><td>${s.t}</td><td><div class="q"><button onclick="sadj(${k},-1)">−</button><span class="${av(s)<1?'lo':'ok'}">${av(s)}/${s.q}</span><button onclick="sadj(${k},1)">+</button></div></td><td style="text-align:left">${s.o.map((r,j)=>`<span class="tag ${old(r)?'r':''}">${r.to} · ${r.d} <a href="#" onclick="ret(${k},${j});return false">✓ return</a></span> `).join('')||'—'}</td><td><button class="bt" onclick="lend(${k})">Lend</button></td></tr>`).join('')}</table><p class="note">+/− changes total copies owned. Lend records who has a copy; ✓ return brings it back.</p>`;
  if(tab=='History')h=`<table>${S.l.map(x=>`<tr><td>${x}</td></tr>`).join('')||'<tr><td>No activity yet — try issuing a uniform.</td></tr>'}</table><p class="note"><a href="#" onclick="reset();return false">Reset demo data</a></p>`;
  m.innerHTML=h}
 draw();
