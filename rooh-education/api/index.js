@@ -1,0 +1,222 @@
+const crypto = require('crypto');
+const { sql, init } = require('./_db');
+const hash = (s) => crypto.createHash('sha256').update('rooh:' + s).digest('hex');
+const tries = new Map();
+const TBL = { course: 'courses', module: 'modules', lesson: 'lessons' };
+
+module.exports = async (req, res) => {
+  const send = (c, o) => {
+    res.statusCode = c;
+    res.setHeader('content-type', 'application/json');
+    res.setHeader('cache-control', 'no-store');
+    res.end(JSON.stringify(o));
+  };
+  try {
+    await init();
+    const uo = new URL(req.url, 'http://x');
+    const raw = uo.searchParams.get('path');
+    const p = (raw !== null ? raw : uo.pathname.replace(/^\/api\/?/, '')).split('/').filter(Boolean);
+    const m = req.method;
+    const b = req.body && typeof req.body === 'object' ? req.body : {};
+    const num = (v) => (/^\d+$/.test(v || '') ? parseInt(v, 10) : null);
+
+    if (p[0] === 'login' && m === 'POST') {
+      const name = String(b.name || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      const phone = String(b.phone || '').replace(/\D/g, '').slice(-10);
+      if (name.length < 2) return send(400, { error: 'Please enter your name.' });
+      if (phone.length !== 10) return send(400, { error: 'Please enter a 10-digit phone number.' });
+      let u = (await sql(`SELECT id,name,role FROM users WHERE phone=$1`, [phone]))[0];
+      if (!u) u = (await sql(`INSERT INTO users(name,phone) VALUES($1,$2) RETURNING id,name,role`, [name, phone]))[0];
+      const token = crypto.randomBytes(24).toString('hex');
+      await sql(`INSERT INTO sessions(token,user_id) VALUES($1,$2)`, [token, u.id]);
+      return send(200, { token, user: u });
+    }
+
+    if (p[0] === 'owner' && p[1] === 'login' && m === 'POST') {
+      const ip = String(req.headers['x-forwarded-for'] || 'x').split(',')[0].trim();
+      const now = Date.now();
+      const rec = tries.get(ip) || { n: 0, t: now };
+      if (now - rec.t > 600000) { rec.n = 0; rec.t = now; }
+      if (rec.n >= 8) return send(429, { error: 'Too many attempts. Please try again in a few minutes.' });
+      const row = (await sql(`SELECT v FROM meta WHERE k='owner_pin'`))[0];
+      const want = row ? row.v : hash(process.env.OWNER_PIN || '1234');
+      if (hash(String(b.pin || '')) !== want) { rec.n++; tries.set(ip, rec); return send(401, { error: 'Wrong PIN.' }); }
+      const ou = (await sql(`INSERT INTO users(name,phone,role) VALUES('Rooh Education','owner','owner') ON CONFLICT (phone) DO UPDATE SET role='owner' RETURNING id,name,role`))[0];
+      const token = crypto.randomBytes(24).toString('hex');
+      await sql(`INSERT INTO sessions(token,user_id) VALUES($1,$2)`, [token, ou.id]);
+      return send(200, { token, user: ou });
+    }
+
+    const tok = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    const u = tok ? (await sql(`SELECT u.id,u.name,u.role FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=$1`, [tok]))[0] : null;
+    if (!u) return send(401, { error: 'login' });
+
+    if (p[0] === 'me') return send(200, { user: u });
+
+    if (p[0] === 'owner') {
+      if (u.role !== 'owner') return send(403, { error: 'Owner only.' });
+      const t = p[1];
+      const str = (v, n) => String(v ?? '').trim().slice(0, n);
+      const pos = async (tbl, col, pid) => (await sql(`SELECT COALESCE(MAX(position),-1)+1 AS n FROM ${tbl}` + (col ? ` WHERE ${col}=$1` : ''), col ? [pid] : []))[0].n;
+
+      if (t === 'overview' && m === 'GET') {
+        const counts = (await sql(`SELECT (SELECT count(*) FROM users WHERE role='student' AND phone NOT LIKE 'seed-%')::int AS students,(SELECT count(*) FROM courses)::int AS courses,(SELECT count(*) FROM lessons)::int AS lessons,(SELECT count(*) FROM comments WHERE NOT deleted)::int AS comments,(SELECT count(*) FROM progress)::int AS completions`))[0];
+        const students = await sql(`SELECT us.id,us.name,us.phone,us.created_at,(SELECT count(*) FROM progress pr WHERE pr.user_id=us.id)::int AS done,(SELECT count(*) FROM comments cm WHERE cm.user_id=us.id AND NOT cm.deleted)::int AS comments FROM users us WHERE us.role='student' AND us.phone NOT LIKE 'seed-%' ORDER BY us.created_at DESC LIMIT 500`);
+        const comments = await sql(`SELECT cm.id,cm.body,cm.created_at,us.name,us.role,l.id AS lesson_id,l.title AS lesson_title FROM comments cm JOIN users us ON us.id=cm.user_id JOIN lessons l ON l.id=cm.lesson_id WHERE NOT cm.deleted ORDER BY cm.created_at DESC,cm.id DESC LIMIT 100`);
+        return send(200, { counts, students, comments });
+      }
+      if (t === 'course' && m === 'POST') {
+        const title = str(b.title, 80);
+        if (!title) return send(400, { error: 'Course title is required.' });
+        const description = str(b.description, 300), emoji = str(b.emoji, 8) || '📖';
+        const color = /^#[0-9a-fA-F]{6}$/.test(b.color || '') ? b.color : '#4338ca';
+        if (b.id) { await sql(`UPDATE courses SET title=$2,description=$3,emoji=$4,color=$5 WHERE id=$1`, [num(String(b.id)), title, description, emoji, color]); return send(200, { id: b.id }); }
+        const r = await sql(`INSERT INTO courses(title,description,emoji,color,position) VALUES($1,$2,$3,$4,$5) RETURNING id`, [title, description, emoji, color, await pos('courses')]);
+        return send(200, { id: r[0].id });
+      }
+      if (t === 'module' && m === 'POST') {
+        const title = str(b.title, 80);
+        if (!title) return send(400, { error: 'Module name is required.' });
+        if (b.id) { await sql(`UPDATE modules SET title=$2 WHERE id=$1`, [num(String(b.id)), title]); return send(200, { id: b.id }); }
+        const cid = num(String(b.course_id));
+        if (!cid) return send(400, { error: 'Missing course.' });
+        const r = await sql(`INSERT INTO modules(course_id,title,position) VALUES($1,$2,$3) RETURNING id`, [cid, title, await pos('modules', 'course_id', cid)]);
+        return send(200, { id: r[0].id });
+      }
+      if (t === 'lesson' && m === 'POST') {
+        const title = str(b.title, 120);
+        if (!title) return send(400, { error: 'Lesson title is required.' });
+        const body = String(b.body ?? '').slice(0, 20000), prompt = str(b.prompt, 500), rc = !!b.require_comment;
+        let video = str(b.video_url, 300);
+        if (video && !/^https?:\/\//i.test(video)) return send(400, { error: 'Video link must start with http:// or https://' });
+        video = video || null;
+        if (b.id) { await sql(`UPDATE lessons SET title=$2,body=$3,video_url=$4,prompt=$5,require_comment=$6 WHERE id=$1`, [num(String(b.id)), title, body, video, prompt || null, rc]); return send(200, { id: b.id }); }
+        const mid = num(String(b.module_id));
+        if (!mid) return send(400, { error: 'Missing module.' });
+        const r = await sql(`INSERT INTO lessons(module_id,title,body,video_url,prompt,require_comment,position) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id`, [mid, title, body, video, prompt || null, rc, await pos('lessons', 'module_id', mid)]);
+        return send(200, { id: r[0].id });
+      }
+      if (t === 'move' && m === 'POST') {
+        const tbl = TBL[b.type], id = num(String(b.id)), dir = b.dir < 0 ? -1 : 1;
+        if (!tbl || !id) return send(400, { error: 'Bad request.' });
+        const col = { courses: null, modules: 'course_id', lessons: 'module_id' }[tbl];
+        const row = (await sql(`SELECT ${col || '0'} AS par FROM ${tbl} WHERE id=$1`, [id]))[0];
+        if (!row) return send(404, { error: 'Not found' });
+        const ids = (await sql(`SELECT id FROM ${tbl}` + (col ? ` WHERE ${col}=$1` : '') + ` ORDER BY position,id`, col ? [row.par] : [])).map((r) => r.id);
+        const i = ids.indexOf(id), j = i + dir;
+        if (j < 0 || j >= ids.length) return send(200, { ok: true });
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+        await sql(`UPDATE ${tbl} SET position=v.p FROM (SELECT unnest($1::int[]) AS id, generate_subscripts($1::int[],1) AS p) v WHERE ${tbl}.id=v.id`, [ids]);
+        return send(200, { ok: true });
+      }
+      if ((TBL[t] || t === 'student') && m === 'DELETE') {
+        const id = num(p[2]);
+        if (!id) return send(400, { error: 'Bad request.' });
+        if (t === 'student') await sql(`DELETE FROM users WHERE id=$1 AND role='student'`, [id]);
+        else await sql(`DELETE FROM ${TBL[t]} WHERE id=$1`, [id]);
+        return send(200, { ok: true });
+      }
+      if (t === 'pin' && m === 'POST') {
+        const pin = String(b.pin || '');
+        if (!/^\d{4,8}$/.test(pin)) return send(400, { error: 'PIN must be 4 to 8 digits.' });
+        await sql(`INSERT INTO meta(k,v) VALUES('owner_pin',$1) ON CONFLICT (k) DO UPDATE SET v=$1`, [hash(pin)]);
+        return send(200, { ok: true });
+      }
+      return send(404, { error: 'Not found' });
+    }
+
+    if (p[0] === 'courses' && m === 'GET') {
+      const rows = await sql(
+        `SELECT c.id,c.title,c.description,c.emoji,c.color,
+          (SELECT count(*) FROM lessons l JOIN modules mo ON mo.id=l.module_id WHERE mo.course_id=c.id)::int AS total,
+          (SELECT count(*) FROM progress pr JOIN lessons l ON l.id=pr.lesson_id JOIN modules mo ON mo.id=l.module_id WHERE mo.course_id=c.id AND pr.user_id=$1)::int AS done
+         FROM courses c ORDER BY c.position,c.id`, [u.id]);
+      return send(200, { courses: rows });
+    }
+
+    if (p[0] === 'course' && m === 'GET') {
+      const id = num(p[1]);
+      const c = id && (await sql(`SELECT id,title,description,emoji,color FROM courses WHERE id=$1`, [id]))[0];
+      if (!c) return send(404, { error: 'Course not found' });
+      const rows = await sql(
+        `SELECT mo.id AS mid,mo.title AS mtitle,l.id,l.title,(pr.user_id IS NOT NULL) AS done,
+          (SELECT count(*) FROM comments cm WHERE cm.lesson_id=l.id AND NOT cm.deleted)::int AS comments
+         FROM modules mo LEFT JOIN lessons l ON l.module_id=mo.id
+         LEFT JOIN progress pr ON pr.lesson_id=l.id AND pr.user_id=$2
+         WHERE mo.course_id=$1 ORDER BY mo.position,mo.id,l.position,l.id`, [id, u.id]);
+      const modules = [];
+      for (const r of rows) {
+        let mo = modules.find((x) => x.id === r.mid);
+        if (!mo) modules.push((mo = { id: r.mid, title: r.mtitle, lessons: [] }));
+        if (r.id) mo.lessons.push({ id: r.id, title: r.title, done: r.done, comments: r.comments });
+      }
+      return send(200, { course: c, modules });
+    }
+
+    if (p[0] === 'lesson') {
+      const id = num(p[1]);
+      const l = id && (await sql(
+        `SELECT l.id,l.title,l.body,l.video_url,l.prompt,l.require_comment,mo.title AS module_title,c.id AS course_id,c.title AS course_title
+         FROM lessons l JOIN modules mo ON mo.id=l.module_id JOIN courses c ON c.id=mo.course_id WHERE l.id=$1`, [id]))[0];
+      if (!l) return send(404, { error: 'Lesson not found' });
+
+      if (p[2] === 'comments' && m === 'POST') {
+        const body = String(b.body || '').trim();
+        if (!body) return send(400, { error: 'Please write something first.' });
+        if (body.length > 1000) return send(400, { error: 'Please keep it under 1000 characters.' });
+        let parent = null;
+        if (b.parent_id) {
+          const pc = (await sql(`SELECT id,parent_id FROM comments WHERE id=$1 AND lesson_id=$2 AND NOT deleted`, [num(String(b.parent_id)), id]))[0];
+          if (!pc) return send(400, { error: 'That comment is gone.' });
+          parent = pc.parent_id || pc.id;
+        }
+        await sql(`INSERT INTO comments(lesson_id,user_id,parent_id,body) VALUES($1,$2,$3,$4)`, [id, u.id, parent, body]);
+        return send(200, { ok: true });
+      }
+
+      if (p[2] === 'complete' && m === 'POST') {
+        if (b.done === false) {
+          await sql(`DELETE FROM progress WHERE user_id=$1 AND lesson_id=$2`, [u.id, id]);
+          return send(200, { ok: true });
+        }
+        if (l.require_comment) {
+          const has = (await sql(`SELECT 1 FROM comments WHERE lesson_id=$1 AND user_id=$2 AND NOT deleted LIMIT 1`, [id, u.id])).length;
+          if (!has) return send(400, { error: 'comment_required' });
+        }
+        await sql(`INSERT INTO progress(user_id,lesson_id) VALUES($1,$2) ON CONFLICT DO NOTHING`, [u.id, id]);
+        return send(200, { ok: true });
+      }
+
+      if (m === 'GET' && !p[2]) {
+        const comments = await sql(
+          `SELECT cm.id,cm.parent_id,cm.body,cm.created_at,us.id AS uid,us.name,us.role
+           FROM comments cm JOIN users us ON us.id=cm.user_id
+           WHERE cm.lesson_id=$1 AND NOT cm.deleted ORDER BY cm.created_at,cm.id`, [id]);
+        const order = await sql(
+          `SELECT l.id FROM lessons l JOIN modules mo ON mo.id=l.module_id WHERE mo.course_id=$1 ORDER BY mo.position,mo.id,l.position,l.id`, [l.course_id]);
+        const ids = order.map((r) => r.id);
+        const i = ids.indexOf(id);
+        const done = (await sql(`SELECT 1 FROM progress WHERE user_id=$1 AND lesson_id=$2`, [u.id, id])).length > 0;
+        return send(200, {
+          lesson: l, done, prev: ids[i - 1] || null, next: ids[i + 1] || null, comments,
+          hasCommented: comments.some((c) => c.uid === u.id), me: u,
+        });
+      }
+    }
+
+    if (p[0] === 'comment' && m === 'DELETE') {
+      const id = num(p[1]);
+      const c = id && (await sql(`SELECT user_id FROM comments WHERE id=$1`, [id]))[0];
+      if (!c) return send(404, { error: 'Not found' });
+      if (c.user_id !== u.id && !['teacher', 'owner'].includes(u.role)) return send(403, { error: 'Not allowed' });
+      await sql(`UPDATE comments SET deleted=true WHERE id=$1 OR parent_id=$1`, [id]);
+      return send(200, { ok: true });
+    }
+
+    return send(404, { error: 'Not found' });
+  } catch (e) {
+    if (e && e.code === 'no_db') return send(503, { error: 'no_db' });
+    console.error(e);
+    return send(500, { error: 'Something went wrong. Please try again.' });
+  }
+};
