@@ -1,205 +1,258 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#3730a3"><title>Rooh Education</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f5f0"><title>Rooh Education</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
 <style>
-:root{--g:#3730a3;--g2:#6366f1;--gl:#eef0ff;--bg:#faf8f5;--ink:#1c2b25;--m:#6b7a73;--b:#e6e1d4;--r:#dc2626;--card:#fff}
-*{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%}
-body{font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
-h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25}
-a{color:var(--g)}button{font:inherit;cursor:pointer}
-.top{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;box-shadow:0 2px 10px #0002}
-.top>div{max-width:1100px;margin:auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.logo{font:700 20px Georgia,serif;color:#fff;text-decoration:none}
-.who{display:flex;align-items:center;gap:8px;font-size:14px}
-.who .nm{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.out{background:#ffffff26;color:#fff;border:0;border-radius:8px;padding:7px 12px;font-size:13px}
-main{max-width:1100px;margin:auto;padding:20px 16px 60px}
-.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex:none}
-.btn{background:var(--g);color:#fff;border:0;border-radius:12px;padding:12px 20px;font-weight:700;text-decoration:none;display:inline-block;text-align:center}
-.btn:hover{background:#2e2a85}.btn:disabled{background:#b9c7c0;cursor:not-allowed}
-.btn.ghost{background:#fff;color:var(--g);border:1.5px solid var(--g)}
-.card{background:var(--card);border:1px solid var(--b);border-radius:18px}
-.login{max-width:440px;margin:6vh auto 0;padding:28px 22px;text-align:center}
-.login h1{font-size:28px;margin:8px 0}.login p{color:var(--m);margin-bottom:18px}
-.login input{width:100%;padding:14px;border:1.5px solid var(--b);border-radius:12px;font-size:16px;margin-bottom:12px}
-.login input:focus,textarea:focus{outline:2px solid var(--g2);border-color:transparent}
-.err{color:var(--r);font-size:14px;margin:0 0 10px}
-.hero{margin-bottom:22px}.hero h1{font-size:30px}.hero p{color:var(--m)}
-.grid{display:grid;gap:16px;grid-template-columns:1fr}
-.cc{overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:.15s}
-.cc:hover{transform:translateY(-3px);box-shadow:0 10px 26px #0000001a}
-.cov{height:110px;display:grid;place-items:center;font-size:52px;color:#fff}
-.cb{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}.cb h3{font-size:20px}.cb p{color:var(--m);font-size:15px;flex:1}
-.bar{height:8px;background:#e9efe9;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g2);border-radius:99px}
-.sm{font-size:13px;color:var(--m)}
-.crumb{font-size:14px;margin-bottom:12px}.crumb a{text-decoration:none}
-.ch{padding:22px;margin-bottom:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.ch .em{font-size:44px}.ch h1{font-size:26px}.ch .tx{flex:1;min-width:220px}
-.mod{margin-bottom:16px}.mod h3{font-size:18px;margin-bottom:8px}
-.ls{display:flex;align-items:center;gap:12px;padding:13px 16px;text-decoration:none;color:inherit;border-top:1px solid var(--b)}
-.ls:first-child{border-top:0}.ls:hover{background:#f6faf7}
-.ck{width:26px;height:26px;border-radius:50%;border:2px solid #c9d4cd;display:grid;place-items:center;font-size:14px;color:#fff;flex:none}
-.ck.on{background:var(--g2);border-color:var(--g2)}.ls .t{flex:1}.ls .cm{font-size:13px;color:var(--m)}
-.lw{display:grid;gap:18px;grid-template-columns:1fr}
-.side{display:none}.side .card{padding:14px}.side h4{font:700 13px system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--m);margin:10px 0 4px}
-.side a{display:flex;gap:8px;align-items:center;padding:7px 6px;border-radius:8px;text-decoration:none;color:inherit;font-size:14px}.side a:hover{background:#f1f6f2}.side a.cur{background:var(--gl);font-weight:700}
-details.ol{margin-bottom:6px}details.ol summary{padding:12px 16px;font-weight:700;cursor:pointer;color:var(--g)}details.ol .side-in{padding:0 12px 12px}
-.les{padding:22px 18px}.les h1{font-size:28px;margin-bottom:4px}.les .mt{color:var(--m);font-size:14px;margin-bottom:16px}
-.body p{margin-bottom:14px;font-size:17px}.body ul{margin:0 0 14px 22px;font-size:17px}.body li{margin-bottom:5px}.body b{font-family:Georgia,serif}
-.vid{position:relative;padding-top:56.25%;margin-bottom:16px;border-radius:14px;overflow:hidden}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.disc{margin-top:24px;padding-top:20px;border-top:2px dashed var(--b)}.disc h2{font-size:22px;margin-bottom:10px}
-.prompt{background:var(--gl);border-radius:14px;padding:14px 16px;margin-bottom:14px}.prompt b{display:block;font-size:13px;text-transform:uppercase;color:var(--g);letter-spacing:.04em}
-textarea{width:100%;min-height:84px;padding:12px;border:1.5px solid var(--b);border-radius:12px;font:inherit;resize:vertical}
-.cmts{margin-top:16px;display:flex;flex-direction:column;gap:14px}
-.cm1{display:flex;gap:10px}.cm1 .cbd{flex:1;min-width:0}
-.bub{background:#f6f3ea;border-radius:14px;padding:10px 14px}
-.bub .h{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px}.bub .h b{font-size:15px}
-.tag{background:var(--g);color:#fff;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:700}
-.bub p{margin-top:2px;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere}
-.act{font-size:13px;color:var(--m);margin:3px 0 0 6px;display:flex;gap:14px}.act button{background:none;border:0;color:var(--m);padding:2px 0;font-size:13px}.act button:hover{color:var(--g)}
-.rep{margin:10px 0 0 18px;display:flex;flex-direction:column;gap:10px;border-left:2px solid var(--b);padding-left:12px}
-.rf{margin-top:8px}.rf textarea{min-height:56px}.rf .row{display:flex;gap:8px;margin-top:6px}
-.fin{margin-top:24px;padding:16px;border-radius:14px;background:#fff;border:1.5px solid var(--b);display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-.fin .hint{font-size:14px;color:var(--m);flex:1;min-width:200px}
-.nav2{display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
-.nodb{max-width:560px;margin:8vh auto;padding:26px;text-align:center}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1c2b25;color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;z-index:30;max-width:90%}
-.load{text-align:center;color:var(--m);padding:40px}
-.fm label{display:block;font-weight:600;font-size:14px;margin:14px 0 5px}.fm input:not([type=checkbox]):not([type=color]),.fm textarea{width:100%;padding:11px;border:1.5px solid var(--b);border-radius:10px;font:inherit;background:#fff}.fm .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500}.fm .chk input{margin-top:5px;width:18px;height:18px}
-.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:16px;padding-bottom:4px}.tabs a{padding:8px 14px;border-radius:99px;background:#fff;border:1px solid var(--b);text-decoration:none;color:inherit;white-space:nowrap;font-size:14px}.tabs a.on{background:var(--g);color:#fff;border-color:var(--g)}
-.row2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1;min-width:120px}.ic{background:#fff;border:1px solid var(--b);border-radius:8px;padding:5px 10px;font-size:13px;color:inherit;text-decoration:none;display:inline-block}.ic:hover{background:var(--gl)}.danger{color:var(--r)}
-.mh{padding:12px 14px;background:var(--gl)}.lr{padding:10px 14px;border-top:1px solid var(--b)}
-@media(max-width:520px){.who .nm{display:none}.logo{font-size:17px}.out{padding:7px 9px}}
-.stats{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}.st{padding:16px}.st b{font-size:30px;display:block;font-family:Georgia,serif}.st span{color:var(--m);font-size:14px}
-@media(min-width:640px){.stats{grid-template-columns:repeat(5,1fr)}}
-@media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}.les{padding:30px}.hero h1{font-size:34px}}
-@media(min-width:960px){.grid{grid-template-columns:repeat(3,1fr)}.lw{grid-template-columns:minmax(0,1fr) 300px;align-items:start}.side{display:block;position:sticky;top:78px}details.ol{display:none}.les h1{font-size:32px}}
+:root{--bg:#f7f5f0;--sf:#fff;--ink:#17181f;--ink2:#464753;--mut:#7a7983;--line:#e7e3d9;--line2:#d6d1c4;--pri:#1d2147;--pri2:#2c326b;--gold:#9c7a45;--tint:#f1eee5;--err:#b3261e;--serif:Fraunces,Georgia,"Times New Roman",serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{font:16px/1.6 var(--sans);background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+a,button,summary,input,textarea,label{touch-action:manipulation}
+a{color:inherit}button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;line-height:1.2}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
+.top{background:rgba(247,245,240,.92);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;backdrop-filter:saturate(1.2) blur(8px)}
+.top .wrap{height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wm{text-decoration:none;display:flex;align-items:baseline;gap:9px}.wm b{font:500 24px var(--serif);letter-spacing:-.02em}.wm span{font-size:10px;letter-spacing:.22em;color:var(--gold);font-weight:600}
+.who{display:flex;align-items:center;gap:6px;font-size:14px}
+.who .nm{color:var(--ink2);margin:0 6px 0 2px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl{background:none;border:0;padding:8px 10px;border-radius:8px;color:var(--ink2);text-decoration:none;font-size:14px}.tl:hover{background:var(--tint)}
+main.wrap{flex:1;padding-top:36px;padding-bottom:80px}
+.foot{padding-top:18px;padding-bottom:28px;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--gold)}
+.lead{color:var(--ink2);font-size:17px;max-width:56ch}.sm{font-size:13px;color:var(--mut)}
+.back{display:inline-block;font-size:14px;color:var(--mut);text-decoration:none;margin-bottom:18px}.back:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:10px;border:1px solid var(--pri);background:var(--pri);color:#fff;font-weight:500;font-size:15px;text-decoration:none;transition:background .15s,transform .08s;white-space:nowrap}
+.btn:hover{background:var(--pri2)}.btn:active{transform:scale(.985)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line2)}.btn.ghost:hover{background:var(--tint)}
+.btn.sm2{min-height:38px;padding:0 15px;font-size:14px}
+.btn:disabled,.btn.busy{opacity:.55;pointer-events:none}
+.lnk{background:none;border:0;color:var(--mut);padding:2px 0;font-size:14px;text-decoration:underline;text-underline-offset:3px}.lnk:hover{color:var(--ink)}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:14px}
+.bar{height:3px;background:var(--line);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri);border-radius:2px;transition:width .3s}
+.hero{margin-bottom:34px}.hero h1{font-size:clamp(32px,5vw,46px);margin:8px 0 10px}
+.grid{display:grid;gap:18px;grid-template-columns:1fr}
+.cc{display:flex;flex-direction:column;text-decoration:none;overflow:hidden;transition:border-color .15s,transform .15s}
+.cc:hover{border-color:var(--line2);transform:translateY(-2px)}
+.cov{height:132px;padding:18px;display:flex;flex-direction:column;justify-content:space-between}
+.cov .em{font-size:38px;line-height:1}
+.cb{padding:20px;display:flex;flex-direction:column;gap:10px;flex:1}.cb h3{font-size:22px}.cb p{color:var(--ink2);font-size:15px;flex:1}
+.meta{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.chead{display:grid;gap:26px;margin-bottom:34px}.chead h1{font-size:clamp(30px,5vw,44px);margin:8px 0 12px}
+.cprog{padding:20px;display:flex;flex-direction:column;gap:12px;align-self:start}.cprog .big{font:500 34px var(--serif)}
+.mlabel{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:600;margin:28px 0 10px}
+.list{overflow:hidden}
+.lrow{display:flex;align-items:center;gap:14px;padding:16px 18px;text-decoration:none;border-top:1px solid var(--line);min-height:60px}
+.lrow:first-child{border-top:0}.lrow:hover{background:#faf9f5}.lrow .t{flex:1;font-weight:500}.lrow .c2{font-size:13px;color:var(--mut)}
+.ck{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;font-size:11px;color:var(--mut);flex:none;font-weight:600}
+.ck.on{background:var(--pri);border-color:var(--pri)}
+.lw{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+.side{display:none}.side .card{padding:18px;position:sticky;top:84px}
+.side h4,.ol h4{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:600;margin:16px 0 6px}.side h4:first-child,.ol h4:first-child{margin-top:0}
+.oi{display:flex;gap:10px;align-items:center;padding:8px 6px;border-radius:8px;text-decoration:none;font-size:14px;color:var(--ink2)}.oi:hover{background:var(--tint)}.oi.cur{background:var(--tint);color:var(--ink);font-weight:600}
+.oi .ck{width:18px;height:18px;font-size:0}
+details.ol{margin-bottom:16px}details.ol summary{padding:15px 18px;font-weight:500;cursor:pointer;list-style:none;display:flex;justify-content:space-between}details.ol summary::after{content:"+";color:var(--mut)}details.ol[open] summary::after{content:"–"}details.ol>div{padding:0 14px 14px}
+.les{padding:28px 22px}.les h1{font-size:clamp(28px,4.5vw,40px);margin:8px 0 22px}
+.read{font:400 18px/1.8 var(--serif);color:#22232b;max-width:64ch}.read p{margin-bottom:1.1em}.read ul{margin:0 0 1.1em 1.3em}.read li{margin-bottom:.35em}
+.vid{position:relative;padding-top:56.25%;margin-bottom:24px;border-radius:12px;overflow:hidden;background:#111}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.disc{margin-top:40px;padding-top:28px;border-top:1px solid var(--line)}
+.dh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px}.dh h2{font-size:26px}
+.prompt{border-left:2px solid var(--gold);padding:4px 0 4px 18px;margin:0 0 22px;font:400 19px/1.6 var(--serif);color:var(--ink)}
+.prompt .eyebrow{display:block;margin-bottom:6px;font-family:var(--sans)}.prompt .req{font:400 13px var(--sans);color:var(--mut);margin-top:8px}
+textarea,.fm input:not([type=checkbox]):not([type=color]),.fm select{width:100%;padding:13px 14px;border:1px solid var(--line2);border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+textarea{min-height:92px;resize:vertical}
+textarea:focus,.fm input:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 3px rgba(29,33,71,.1)}
+.comp .row{display:flex;gap:12px;align-items:center;margin-top:10px}
+.cmts{margin-top:28px;display:flex;flex-direction:column}
+.cm1{display:flex;gap:14px;padding:18px 0;border-top:1px solid var(--line)}.cm1.pend{opacity:.55}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font:500 16px var(--serif);flex:none}
+.cbd{flex:1;min-width:0}.ch{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ch b{font-weight:600;font-size:15px}.when{font-size:13px;color:var(--mut)}
+.badge{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--gold);border:1px solid #d9c9a8;padding:1px 7px;border-radius:99px}
+.cbd p{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2)}
+.act{display:flex;gap:16px;margin-top:6px}.act button{background:none;border:0;padding:4px 0;font-size:13px;color:var(--mut)}.act button:hover{color:var(--ink)}
+.rep{margin-top:6px;border-left:1px solid var(--line);padding-left:16px}.rep .cm1{border-top:0;padding:12px 0 4px}.rep .av{width:30px;height:30px;font-size:13px}
+.rf{margin-top:8px}.rf textarea{min-height:64px}.rf .row{display:flex;gap:10px;margin-top:8px}
+.fin{margin-top:36px;padding-top:22px;border-top:1px solid var(--line);display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.fin .hint{color:var(--mut);font-size:14px;flex:1;min-width:190px}.okc{display:flex;gap:10px;align-items:center;font-weight:500}.okc .ck{background:var(--pri);border-color:var(--pri)}
+.nav2{display:flex;justify-content:space-between;gap:12px;margin-top:20px;flex-wrap:wrap}
+.lg{display:grid;gap:36px;align-items:center;margin-top:3vh}.lg h1{font-size:clamp(36px,6vw,58px);margin:10px 0 16px}
+.lgr{padding:28px 24px}.lgr h2{font-size:26px;margin-bottom:6px}
+.fm label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}.fm .chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;color:var(--ink2)}.fm .chk input{margin-top:5px;width:18px;height:18px;accent-color:var(--pri)}
+.err{color:var(--err);font-size:14px;min-height:20px;margin-top:8px}
+.nodb{max-width:520px;margin:10vh auto;padding:32px;text-align:center}.nodb h2{margin:6px 0 8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;z-index:50;max-width:90%}
+.sk{background:var(--line);border-radius:8px;opacity:.6;animation:pu 1.2s ease-in-out infinite}@keyframes pu{50%{opacity:.25}}
+.tabs{display:flex;gap:26px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:24px}.tabs a{padding:12px 0;border-bottom:2px solid transparent;text-decoration:none;color:var(--mut);white-space:nowrap;font-size:15px}.tabs a.on{color:var(--ink);border-color:var(--pri);font-weight:500}
+.stats{display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}.st{padding:20px}.st b{font:500 36px var(--serif);display:block;line-height:1.1}.st span{color:var(--mut);font-size:13px}
+.rowl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--line)}.rowl:first-child{border-top:0}.grow{flex:1;min-width:140px}
+.ic{background:#fff;border:1px solid var(--line2);border-radius:8px;padding:6px 12px;font-size:13px;text-decoration:none;display:inline-block;color:var(--ink2)}.ic:hover{background:var(--tint)}.ic.dg{color:var(--err)}
+.mh{background:var(--tint);border-top:0}
+.row2{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+@media(min-width:720px){.grid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(5,1fr)}.les{padding:40px 44px}.chead{grid-template-columns:1fr 280px;align-items:start}}
+@media(min-width:980px){.grid{grid-template-columns:repeat(3,1fr)}.lw{grid-template-columns:minmax(0,1fr) 290px;align-items:start}.side{display:block}details.ol{display:none}.lg{grid-template-columns:1.1fr 1fr;gap:72px}}
+@media(max-width:560px){.who .nm{display:none}.wrap{padding:0 16px}.read{font-size:17.5px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
-<div class="top"><div><a class="logo" href="#/">🕊️ Rooh Education</a><div class="who" id="who"></div></div></div>
-<main id="app"><div class="load">Loading…</div></main>
+<header class="top"><div class="wrap"><a class="wm" href="#/"><b>Rooh</b><span>EDUCATION</span></a><div class="who" id="who"></div></div></header>
+<main class="wrap" id="app"></main>
+<footer class="wrap foot">© Rooh Education</footer>
 <script>
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let token=localStorage.rooh_token||'',me=null,timer=null,view=0;
-const COLORS=['#1f6f50','#b45309','#4f46e5','#be185d','#0e7490','#7c3aed'];
-const av=(n,r)=>`<span class="av" style="background:${r!=='student'?'#3730a3':COLORS[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length]}">${esc((n.match(/\p{L}/u)||['?'])[0].toUpperCase())}</span>`;
-function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2800)}
+let token=localStorage.rooh_token||'',me=JSON.parse(localStorage.rooh_me||'null'),timer=null,view=0,D=null,cur=0,tmp=0,pend=[];
+const cache={},TICK='<svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.2 8.6l3.1 3L12.8 5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const AVC=['#1d2147','#5b4a3a','#2f5d50','#6a3e4f','#3b4a63'];
+const av=(n,r)=>`<span class="av" style="background:${r&&r!=='student'?'#1d2147':AVC[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length]}">${esc((n.match(/\p{L}/u)||['?'])[0].toUpperCase())}</span>`;
+const SKEL='<div class="sk" style="height:14px;width:90px"></div><div class="sk" style="height:38px;width:55%;margin:14px 0 26px"></div><div class="grid"><div class="sk" style="height:250px"></div><div class="sk" style="height:250px"></div><div class="sk" style="height:250px"></div></div>';
+function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)}
 async function api(path,opt={}){
   const r=await fetch('/api/'+path,{method:opt.method||'GET',headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:opt.body?JSON.stringify(opt.body):undefined});
   let j={};try{j=await r.json()}catch(e){}
   if(r.status===401&&path!=='login'&&path!=='owner/login'){logout(true);throw 0}
-  if(!r.ok){const e=new Error(j.error||'Error');e.code=j.error;throw e}
+  if(!r.ok){const e=new Error(j.error||'Something went wrong');e.code=j.error;throw e}
   return j}
-function logout(silent){token='';me=null;localStorage.removeItem('rooh_token');drawWho();if(!silent)toast('Logged out');location.hash='#/login';route()}
-function drawWho(){$('#who').innerHTML=me?`${me.role==='owner'?'<a class="out" style="text-decoration:none" href="#/owner">Owner panel</a>':''}${av(me.name,me.role)}<span class="nm">${esc(me.name)}</span><button class="out" onclick="logout()">Log out</button>`:''}
+async function swr(path,v,render){
+  const c=cache[path];if(c)render(c);else app.innerHTML=SKEL;
+  try{const f=await api(path);if(v!==view)return;const ch=!c||JSON.stringify(c)!==JSON.stringify(f);cache[path]=f;if(ch)render(f)}catch(e){if(!c)throw e}}
+async function busy(btn,fn){btn.classList.add('busy');try{return await fn()}finally{btn.classList.remove('busy')}}
+function logout(silent){token='';me=null;for(const k in cache)delete cache[k];localStorage.removeItem('rooh_token');localStorage.removeItem('rooh_me');drawWho();if(!silent)toast('Logged out');location.hash='#/login';route()}
+function drawWho(){$('#who').innerHTML=me?`${me.role==='owner'?'<a class="tl" href="#/owner">Owner panel</a>':''}${av(me.name,me.role)}<span class="nm">${esc(me.name)}</span><button class="tl" onclick="logout()">Log out</button>`:''}
 function ago(d){const s=(Date.now()-new Date(d))/1000;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' hr ago';if(s<604800)return Math.floor(s/86400)+' days ago';return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}
-function noDb(){app.innerHTML=`<div class="card nodb"><div style="font-size:44px">🔌</div><h2>Database not connected yet</h2><p class="sm" style="margin-top:8px">The course site is running, but its Neon database has not been attached to this Vercel project. Once it is connected, everything loads automatically.</p></div>`}
+function noDb(){app.innerHTML=`<div class="card nodb"><div class="eyebrow">Almost there</div><h2>Database not connected</h2><p class="sm">The site is running, but its database has not been attached to this project yet.</p></div>`}
 async function route(){
-  clearInterval(timer);const v=++view;const h=location.hash.replace(/^#\/?/,'').split('/');
+  clearInterval(timer);const v=++view;app.dataset.l='';const h=location.hash.replace(/^#\/?/,'').split('/');
   if(h[0]==='owner-login')return ownerLogin();
   if(!token){if(h[0]!=='login')return location.hash='#/login';return login()}
   try{
-    if(!me){me=(await api('me')).user;drawWho()}
-    if(v!==view)return;
-    if(h[0]==='owner'){if(me.role!=='owner'){location.hash='#/';return}return owner(h,v)}
-    if(h[0]==='c')return course(+h[1],v);
-    if(h[0]==='l')return lesson(+h[1],v);
-    return home(v)
-  }catch(e){if(e&&e.code==='no_db')return noDb();if(e)app.innerHTML=`<div class="load">${esc(e.message||'Something went wrong')} <br><a href="#/">Go home</a></div>`}
+    if(!me){me=(await api('me')).user;localStorage.rooh_me=JSON.stringify(me)}
+    drawWho();if(v!==view)return;
+    if(h[0]==='owner'){if(me.role!=='owner'){location.hash='#/';return}return await owner(h,v)}
+    if(h[0]==='c')return await swr('course/'+h[1],v,courseView);
+    if(h[0]==='l')return await swr('lesson/'+h[1],v,lessonView);
+    return await swr('courses',v,homeView)
+  }catch(e){if(e&&e.code==='no_db')return noDb();if(e)app.innerHTML=`<div class="card nodb"><h2>Something went wrong</h2><p class="sm">${esc(e.message)}</p><p style="margin-top:14px"><a class="btn ghost" href="#/">Go home</a></p></div>`}
 }
 function login(){
-  app.innerHTML=`<div class="card login"><div style="font-size:48px">📚</div><h1>Welcome to Rooh Education</h1><p>Free reading and literature courses for every learner. Enter your name and phone number to begin.</p>
-  <form id="lf"><input id="n" placeholder="Your name" autocomplete="name" required><input id="p" placeholder="Phone number (10 digits)" inputmode="numeric" autocomplete="tel" required><div class="err" id="e"></div><button class="btn" style="width:100%" id="go">Start learning</button></form><p class="sm" style="margin:14px 0 0">No password needed. Use the same phone number next time to find your progress.</p><p class="sm" style="margin:8px 0 0"><a href="#/owner-login">Owner login</a></p></div>`;
-  $('#lf').onsubmit=async ev=>{ev.preventDefault();$('#go').disabled=true;$('#e').textContent='';
-    try{const r=await api('login',{method:'POST',body:{name:$('#n').value,phone:$('#p').value}});token=r.token;me=r.user;localStorage.rooh_token=token;drawWho();location.hash='#/'}
-    catch(e){$('#go').disabled=false;if(e.code==='no_db')return noDb();$('#e').textContent=e.message}}}
-async function home(v){
-  const {courses}=await api('courses');if(v!==view)return;
-  app.innerHTML=`<div class="hero"><h1>Hello, ${esc(me.name.split(' ')[0])} 👋</h1><p>Pick a course and learn together at your own pace.</p></div><div class="grid">${courses.map(c=>{const pc=c.total?Math.round(c.done/c.total*100):0;return`<a class="card cc" href="#/c/${c.id}"><div class="cov" style="background:linear-gradient(135deg,${c.color},${c.color}bb)">${esc(c.emoji)}</div><div class="cb"><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p><div class="bar"><i style="width:${pc}%"></i></div><div class="sm">${c.done} of ${c.total} lessons done</div><span class="btn">${c.done===0?'Start course':c.done>=c.total?'Review':'Continue'}</span></div></a>`}).join('')}</div>`}
-async function course(id,v){
-  const {course:c,modules}=await api('course/'+id);if(v!==view)return;
-  const all=modules.flatMap(m=>m.lessons),done=all.filter(l=>l.done).length,nxt=all.find(l=>!l.done)||all[0],pc=all.length?Math.round(done/all.length*100):0;
-  app.innerHTML=`<div class="crumb"><a href="#/">← All courses</a></div><div class="card ch"><div class="em">${esc(c.emoji)}</div><div class="tx"><h1>${esc(c.title)}</h1><p class="sm" style="font-size:15px;margin:4px 0 10px">${esc(c.description)}</p><div class="bar"><i style="width:${pc}%"></i></div><div class="sm">${done} of ${all.length} lessons done · ${pc}%</div></div>${nxt?`<a class="btn" href="#/l/${nxt.id}">${done?'Continue':'Start'}</a>`:''}</div>
-  ${modules.map(m=>`<div class="mod"><h3>${esc(m.title)}</h3><div class="card">${m.lessons.map(l=>`<a class="ls" href="#/l/${l.id}"><span class="ck ${l.done?'on':''}">${l.done?'✓':''}</span><span class="t">${esc(l.title)}</span><span class="cm">💬 ${l.comments}</span></a>`).join('')}</div></div>`).join('')}`}
-function body(t){return String(t).split(/\n\n+/).map(b=>{const L=b.split('\n');const out=[];let ul=[];const fl=()=>{if(ul.length)out.push('<ul>'+ul.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>');ul=[]};
-  for(const l of L){if(/^- /.test(l))ul.push(l.slice(2));else{fl();if(l.trim())out.push(`<p>${esc(l)}</p>`)}}fl();return out.join('')}).join('')}
+  app.innerHTML=`<section class="lg"><div><div class="eyebrow">Rooh Education</div><h1>Learn at your own pace.</h1><p class="lead">Free reading and literature courses. Read, reflect, and share your thoughts with fellow learners.</p></div>
+  <div class="card lgr"><h2>Sign in</h2><p class="sm">Use your name and phone number. No password needed.</p><form class="fm" id="lf"><label>Your name</label><input id="n" autocomplete="name" required><label>Phone number</label><input id="p" inputmode="numeric" autocomplete="tel" placeholder="10 digits" required><div class="err" id="e"></div><button class="btn" style="width:100%;margin-top:6px" id="go">Continue</button></form><p class="sm" style="margin-top:18px">Returning? Use the same phone number to find your progress. <a href="#/owner-login" style="margin-left:6px">Owner login</a></p></div></section>`;
+  $('#lf').onsubmit=async ev=>{ev.preventDefault();$('#e').textContent='';
+    try{await busy($('#go'),async()=>{const r=await api('login',{method:'POST',body:{name:$('#n').value,phone:$('#p').value}});token=r.token;me=r.user;localStorage.rooh_token=token;localStorage.rooh_me=JSON.stringify(me);location.hash='#/';route()})}
+    catch(e){if(e.code==='no_db')return noDb();$('#e').textContent=e.message}}}
+function homeView({courses}){
+  app.innerHTML=`<section class="hero"><div class="eyebrow">Your courses</div><h1>Hello, ${esc(me.name.split(' ')[0])}.</h1><p class="lead">Continue where you left off, or begin something new.</p></section><div class="grid">${courses.map((c,i)=>{const pc=c.total?Math.round(c.done/c.total*100):0;return`<a class="card cc" href="#/c/${c.id}"><div class="cov" style="background:${esc(c.color)}16"><span class="eyebrow" style="color:${esc(c.color)}">Course ${String(i+1).padStart(2,'0')}</span><span class="em">${esc(c.emoji)}</span></div><div class="cb"><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p><div class="meta"><div class="bar"><i style="width:${pc}%"></i></div><span class="sm">${c.done} of ${c.total} lessons${pc===100?' · Completed':''}</span></div></div></a>`}).join('')||'<p class="sm">No courses yet.</p>'}</div>`}
+function courseView({course:c,modules}){
+  const all=modules.flatMap(m=>m.lessons),done=all.filter(l=>l.done).length,nxt=all.find(l=>!l.done)||all[0],pc=all.length?Math.round(done/all.length*100):0;let n=0;
+  app.innerHTML=`<a class="back" href="#/">← All courses</a><section class="chead"><div><div class="eyebrow">Course</div><h1>${esc(c.title)}</h1><p class="lead">${esc(c.description)}</p></div><div class="card cprog"><div class="big">${pc}%</div><div class="bar"><i style="width:${pc}%"></i></div><div class="sm">${done} of ${all.length} lessons completed</div>${nxt?`<a class="btn" href="#/l/${nxt.id}">${done?'Continue':'Start course'}</a>`:''}</div></section>
+  ${modules.map((m,i)=>`<div class="mlabel">Module ${i+1} · ${esc(m.title)}</div><div class="card list">${m.lessons.map(l=>{n++;return`<a class="lrow" href="#/l/${l.id}"><span class="ck ${l.done?'on':''}">${l.done?TICK:n}</span><span class="t">${esc(l.title)}</span><span class="c2">${l.comments} comments</span></a>`}).join('')||'<div class="rowl sm">No lessons yet.</div>'}</div>`).join('')}`}
+function body(t){return String(t).split(/\n\n+/).map(b=>{const out=[];let ul=[];const fl=()=>{if(ul.length)out.push('<ul>'+ul.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>');ul=[]};
+  for(const l of b.split('\n')){if(/^- /.test(l))ul.push(l.slice(2));else{fl();if(l.trim())out.push(`<p>${esc(l)}</p>`)}}fl();return out.join('')}).join('')}
 function vid(u){if(!u)return'';const m=u.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/);if(m)return`<div class="vid"><iframe src="https://www.youtube.com/embed/${m[1]}" allowfullscreen loading="lazy"></iframe></div>`;const v=u.match(/vimeo\.com\/(\d+)/);return v?`<div class="vid"><iframe src="https://player.vimeo.com/video/${v[1]}" allowfullscreen loading="lazy"></iframe></div>`:''}
-async function lesson(id,v){
-  const d=await api('lesson/'+id);if(v!==view)return;
-  const {lesson:l}=d,cr=await api('course/'+l.course_id);if(v!==view)return;
-  const outline=cr.modules.map(m=>`<h4>${esc(m.title)}</h4>${m.lessons.map(x=>`<a href="#/l/${x.id}" class="${x.id===id?'cur':''}"><span class="ck ${x.done?'on':''}" style="width:20px;height:20px;font-size:11px">${x.done?'✓':''}</span>${esc(x.title)}</a>`).join('')}`).join('');
-  app.innerHTML=`<div class="crumb"><a href="#/">Courses</a> / <a href="#/c/${l.course_id}">${esc(l.course_title)}</a></div>
-  <details class="ol card"><summary>📋 Course outline</summary><div class="side-in">${outline}</div></details>
-  <div class="lw"><div class="card les"><h1>${esc(l.title)}</h1><div class="mt">${esc(l.module_title)}</div>${vid(l.video_url)}<div class="body">${body(l.body)}</div>
-  <div class="disc"><h2>💬 Discussion</h2>${l.prompt?`<div class="prompt"><b>Talk about it</b>${esc(l.prompt)}${l.require_comment?'<div class="sm" style="margin-top:6px">✍️ Please post a comment to complete this lesson.</div>':''}</div>`:''}
-  <textarea id="nc" maxlength="1000" placeholder="Write your thoughts for others to read…"></textarea><div style="margin-top:8px"><button class="btn" id="post">Post comment</button></div><div class="cmts" id="cm"></div></div>
-  <div class="fin" id="fin"></div><div class="nav2" id="nav2"></div></div><aside class="side"><div class="card">${outline}</div></aside></div>`;
-  $('#post').onclick=()=>send(id,$('#nc'),null,$('#post'));
-  paint(d,id);
-  timer=setInterval(async()=>{try{if(document.activeElement&&document.activeElement.tagName==='TEXTAREA')return;paint(await api('lesson/'+id),id)}catch(e){}},15000);
+function lessonView(d){
+  if(pend.length&&D&&D.lesson.id===d.lesson.id)return;
+  D=d;const l=d.lesson,key=l.id+'|'+l.title.length+'|'+l.body.length+'|'+(l.prompt||'').length+'|'+(l.video_url||'');
+  if(app.dataset.l===key&&$('#cm'))return paint();
+  app.dataset.l=key;
+  app.innerHTML=`<a class="back" href="#/c/${l.course_id}">← ${esc(l.course_title)}</a><details class="ol card"><summary>Course outline</summary><div id="od"></div></details>
+  <div class="lw"><article class="card les"><div class="eyebrow">${esc(l.module_title)}</div><h1>${esc(l.title)}</h1>${vid(l.video_url)}<div class="read">${body(l.body)}</div>
+  <section class="disc"><div class="dh"><h2>Discussion</h2><span class="sm" id="dc"></span></div>${l.prompt?`<blockquote class="prompt"><span class="eyebrow">For reflection</span>${esc(l.prompt)}${l.require_comment?'<div class="req">A comment is required to complete this lesson.</div>':''}</blockquote>`:''}
+  <div class="comp"><textarea id="nc" maxlength="1000" placeholder="Share your thoughts…"></textarea><div class="row"><button class="btn" id="post">Post comment</button></div></div><div class="cmts" id="cm"></div></section>
+  <div class="fin" id="fin"></div></article><aside class="side"><div class="card" id="sd"></div></aside></div><div class="nav2" id="nav2"></div>`;
+  $('#post').onclick=()=>postComment(null,$('#nc'));
+  $('#cm').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;
+    if(b.dataset.r){const e=$('#rf'+b.dataset.r);e.hidden?openReply(e):e.hidden=true}
+    if(b.dataset.d&&confirm('Delete this comment?'))delComment(b.dataset.d)};
+  $('#fin').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;if(b.id==='fc')setDone(true);if(b.id==='undo')setDone(false)};
+  paint();
+  timer=setInterval(async()=>{if(!D||pend.length||document.hidden||(document.activeElement&&document.activeElement.tagName==='TEXTAREA'))return;try{const f=await api('lesson/'+D.lesson.id);if(pend.length)return;Object.assign(D,f);cache['lesson/'+f.lesson.id]=D;paint()}catch(e){}},20000);
 }
-function paint(d,id){
-  const cs=d.comments,top=cs.filter(c=>!c.parent_id);
-  const one=(c,sub)=>`<div class="cm1">${av(c.name,c.role)}<div class="cbd"><div class="bub"><div class="h"><b>${esc(c.name)}</b>${c.role!=='student'?'<span class="tag">Teacher</span>':''}<span class="sm">${ago(c.created_at)}</span></div><p>${esc(c.body)}</p></div><div class="act">${sub?'':`<button data-r="${c.id}">Reply</button>`}${c.uid===d.me.id||d.me.role!=='student'?`<button data-d="${c.id}">Delete</button>`:''}</div>${sub?'':`<div class="rf" id="rf${c.id}" hidden></div>`}${sub?'':(()=>{const r=cs.filter(x=>x.parent_id===c.id);return r.length?`<div class="rep">${r.map(x=>one(x,true)).join('')}</div>`:''})()}</div></div>`;
-  const box=$('#cm');if(!box)return;
-  const open=[...box.querySelectorAll('.rf:not([hidden])')].map(e=>({id:e.id,v:e.querySelector('textarea')?.value}));
-  box.innerHTML=top.length?top.map(c=>one(c,false)).join(''):'<p class="sm">No comments yet. Be the first to share!</p>';
-  open.forEach(o=>{const e=$('#'+o.id);if(e){openReply(e,id);e.querySelector('textarea').value=o.v||''}});
-  box.onclick=async ev=>{const r=ev.target.dataset.r,x=ev.target.dataset.d;
-    if(r){const e=$('#rf'+r);e.hidden?openReply(e,id):e.hidden=true}
-    if(x&&confirm('Delete this comment?')){try{await api('comment/'+x,{method:'DELETE'});paint(await api('lesson/'+id),id)}catch(e){toast(e.message)}}};
-  const l=d.lesson,need=l.require_comment&&!d.hasCommented&&!d.done;
-  $('#fin').innerHTML=d.done?`<div class="hint">✅ Lesson complete. Well done!</div><button class="btn ghost" id="undo">Mark as not done</button>`:`<div class="hint">${need?'Post a comment above to unlock this button.':'Finished reading? Mark this lesson as complete.'}</div><button class="btn" id="fc" ${need?'disabled':''}>✓ Mark as complete</button>`;
-  const fc=$('#fc'),un=$('#undo');
-  if(fc)fc.onclick=async()=>{fc.disabled=true;try{await api('lesson/'+id+'/complete',{method:'POST',body:{done:true}});toast('Lesson complete! 🎉');paint(await api('lesson/'+id),id)}catch(e){toast(e.code==='comment_required'?'Please post a comment first.':e.message);fc.disabled=false}};
-  if(un)un.onclick=async()=>{await api('lesson/'+id+'/complete',{method:'POST',body:{done:false}});paint(await api('lesson/'+id),id)};
-  $('#nav2').innerHTML=`${d.prev?`<a class="btn ghost" href="#/l/${d.prev}">← Previous</a>`:'<span></span>'}${d.next?`<a class="btn ${d.done?'':'ghost'}" href="#/l/${d.next}">Next lesson →</a>`:`<a class="btn ${d.done?'':'ghost'}" href="#/c/${l.course_id}">Back to course</a>`}`;
-}
-function openReply(e,id){e.hidden=false;e.innerHTML=`<textarea maxlength="1000" placeholder="Write a reply…"></textarea><div class="row"><button class="btn" style="padding:8px 16px">Reply</button><button class="btn ghost" style="padding:8px 16px">Cancel</button></div>`;
-  const [a,b]=e.querySelectorAll('button');b.onclick=()=>e.hidden=true;a.onclick=()=>send(id,e.querySelector('textarea'),+e.id.slice(2),a)}
-async function send(id,ta,parent,btn){const t=ta.value.trim();if(!t)return toast('Please write something first.');btn.disabled=true;
-  try{await api('lesson/'+id+'/comments',{method:'POST',body:{body:t,parent_id:parent}});ta.value='';const rf=ta.closest('.rf');if(rf)rf.hidden=true;paint(await api('lesson/'+id),id);toast('Posted!')}catch(e){toast(e.message)}btn.disabled=false}
-async function oa(path,method,body,msg){try{await api(path,{method,body});if(msg)toast(msg);route()}catch(e){toast(e.message)}}
-const oMove=(type,id,dir)=>oa('owner/move','POST',{type,id,dir});
-const oDel=(type,id,what)=>{if(confirm('Delete '+what+'? This cannot be undone.'))oa('owner/'+type+'/'+id,'DELETE',null,'Deleted')};
-const oAddModule=cid=>{const t=(prompt('Module name?')||'').trim();if(t)oa('owner/module','POST',{course_id:cid,title:t},'Module added')};
-const oRenModule=(id,cur)=>{const t=(prompt('Module name?',cur)||'').trim();if(t)oa('owner/module','POST',{id,title:t},'Saved')};
+function outl(){return D.outline.map(m=>`<h4>${esc(m.title)}</h4>${m.lessons.map(x=>`<a href="#/l/${x.id}" class="oi ${x.id===D.lesson.id?'cur':''}"><span class="ck ${x.done?'on':''}">${x.done?TICK:''}</span>${esc(x.title)}</a>`).join('')}`).join('')}
+function paint(){
+  const d=D,cs=d.comments,top=cs.filter(c=>!c.parent_id),l=d.lesson;
+  $('#od').innerHTML=outl();$('#sd').innerHTML=outl();
+  const one=(c,sub)=>`<div class="cm1 ${c.pending?'pend':''}">${av(c.name,c.role)}<div class="cbd"><div class="ch"><b>${esc(c.name)}</b>${c.role!=='student'?'<span class="badge">Teacher</span>':''}<span class="when">${ago(c.created_at)}</span></div><p>${esc(c.body)}</p>${c.pending?'':`<div class="act">${sub?'':`<button data-r="${c.id}">Reply</button>`}${c.uid===d.me.id||d.me.role!=='student'?`<button data-d="${c.id}">Delete</button>`:''}</div>`}${sub?'':`<div class="rf" id="rf${c.id}" hidden></div>`}${sub?'':(()=>{const r=cs.filter(x=>x.parent_id===c.id);return r.length?`<div class="rep">${r.map(x=>one(x,true)).join('')}</div>`:''})()}</div></div>`;
+  const box=$('#cm'),open=[...box.querySelectorAll('.rf:not([hidden])')].map(e=>({id:e.id,v:e.querySelector('textarea')?.value}));
+  box.innerHTML=top.length?top.map(c=>one(c,false)).join(''):'<p class="sm" style="padding-top:14px;border-top:1px solid var(--line)">No comments yet. Be the first to share.</p>';
+  open.forEach(o=>{const e=$('#'+o.id);if(e){openReply(e);e.querySelector('textarea').value=o.v||''}});
+  $('#dc').textContent=cs.length?cs.length+(cs.length===1?' comment':' comments'):'';
+  const need=l.require_comment&&!d.hasCommented&&!d.done;
+  $('#fin').innerHTML=d.done?`<span class="okc"><span class="ck on">${TICK}</span>Lesson completed</span><button class="lnk" id="undo">Mark as not done</button>`:`<span class="hint">${need?'Post a comment above to unlock completion.':'Finished this lesson? Mark it complete to track your progress.'}</span><button class="btn" id="fc" ${need?'disabled':''}>Mark as complete</button>`;
+  $('#nav2').innerHTML=`${d.prev?`<a class="btn ghost" href="#/l/${d.prev}">← Previous</a>`:'<span></span>'}${d.next?`<a class="btn ${d.done?'':'ghost'}" href="#/l/${d.next}">Next lesson →</a>`:`<a class="btn ${d.done?'':'ghost'}" href="#/c/${l.course_id}">Back to course</a>`}`}
+function openReply(e){e.hidden=false;e.innerHTML=`<textarea maxlength="1000" placeholder="Write a reply…"></textarea><div class="row"><button class="btn sm2">Reply</button><button class="btn ghost sm2">Cancel</button></div>`;
+  const [a,b]=e.querySelectorAll('button');b.onclick=()=>e.hidden=true;a.onclick=()=>postComment(+e.id.slice(2),e.querySelector('textarea'))}
+async function postComment(parent,ta){
+  const t=ta.value.trim();if(!t)return toast('Please write something first.');
+  const c={id:'t'+(++tmp),parent_id:parent,body:t,created_at:new Date().toISOString(),uid:me.id,name:me.name,role:me.role,pending:true};
+  D.comments.push(c);D.hasCommented=true;ta.value='';const rf=ta.closest('.rf');if(rf)rf.hidden=true;paint();
+  const pr=api('lesson/'+D.lesson.id+'/comments',{method:'POST',body:{body:t,parent_id:parent}});pend.push(pr);
+  try{const r=await pr;Object.assign(c,r.comment,{pending:false})}
+  catch(e){D.comments=D.comments.filter(x=>x!==c);D.hasCommented=D.comments.some(x=>x.uid===me.id);ta.value=t;toast(e.message)}
+  finally{pend=pend.filter(x=>x!==pr)}paint()}
+async function delComment(id){
+  if(String(id).startsWith('t'))return;
+  const gone=D.comments.filter(c=>c.id==id||c.parent_id==id);D.comments=D.comments.filter(c=>!gone.includes(c));D.hasCommented=D.comments.some(c=>c.uid===me.id);paint();
+  try{await api('comment/'+id,{method:'DELETE'})}catch(e){D.comments.push(...gone);D.comments.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));D.hasCommented=D.comments.some(c=>c.uid===me.id);paint();toast(e.message)}}
+function localDone(done){const id=D.lesson.id;D.done=done;D.outline.forEach(m=>m.lessons.forEach(l=>{if(l.id===id)l.done=done}));
+  const cd=cache['course/'+D.lesson.course_id];if(cd)cd.modules.forEach(m=>m.lessons.forEach(l=>{if(l.id===id)l.done=done}));
+  const cl=cache.courses;if(cl){const c=cl.courses.find(x=>x.id===D.lesson.course_id);if(c)c.done=Math.max(0,c.done+(done?1:-1))}}
+async function setDone(done){
+  if(done&&D.lesson.require_comment&&!D.hasCommented)return toast('Please post a comment first.');
+  localDone(done);paint();if(done)toast('Lesson completed');
+  await Promise.allSettled(pend);
+  try{await api('lesson/'+D.lesson.id+'/complete',{method:'POST',body:{done}})}catch(e){localDone(!done);paint();toast(e.code==='comment_required'?'Please post a comment first.':e.message)}}
+/* ---------- owner ---------- */
+const drop=(a,id)=>{const i=a.findIndex(x=>x.id==id);if(i>=0)a.splice(i,1)};
+function bust(){for(const k in cache)if(k.startsWith('lesson/'))delete cache[k]}
+function refresh(){['courses','owner/overview','course/'+cur].forEach(k=>{if(cache[k])api(k).then(f=>cache[k]=f).catch(()=>{})})}
+async function ownerCall(path,method,body,ok){try{await api(path,{method,body});if(ok)toast(ok);bust();refresh()}catch(e){toast(e.message);for(const k in cache)delete cache[k];route()}}
+function oDel(type,id,what){if(!confirm('Delete '+what+'? This cannot be undone.'))return;
+  const ov=cache['owner/overview'],cl=cache.courses,cd=cache['course/'+cur];
+  if(type==='course'){if(cl)drop(cl.courses,id);if(ov)ov.counts.courses--}
+  if(type==='module'&&cd)drop(cd.modules,id);
+  if(type==='lesson'&&cd)cd.modules.forEach(m=>drop(m.lessons,id));
+  if(type==='student'&&ov){drop(ov.students,id);ov.counts.students--}
+  if(type==='comment'&&ov){drop(ov.comments,id);ov.counts.comments--}
+  route();ownerCall(type==='comment'?'comment/'+id:'owner/'+type+'/'+id,'DELETE',null,'Deleted')}
+function oMove(type,id,dir){
+  const sw=(a)=>{const i=a.findIndex(x=>x.id==id),j=i+dir;if(i>=0&&j>=0&&j<a.length)[a[i],a[j]]=[a[j],a[i]]};
+  const cl=cache.courses,cd=cache['course/'+cur];
+  if(type==='course'&&cl)sw(cl.courses);if(type==='module'&&cd)sw(cd.modules);if(type==='lesson'&&cd)cd.modules.forEach(m=>{if(m.lessons.some(x=>x.id==id))sw(m.lessons)});
+  route();ownerCall('owner/move','POST',{type,id,dir})}
+async function oAddModule(cid){const t=(prompt('Module name?')||'').trim();if(!t)return;try{const r=await api('owner/module',{method:'POST',body:{course_id:cid,title:t}});const cd=cache['course/'+cid];if(cd)cd.modules.push({id:r.id,title:t,lessons:[]});toast('Module added');route()}catch(e){toast(e.message)}}
+async function oRenModule(id,curT){const t=(prompt('Module name?',curT)||'').trim();if(!t)return;const cd=cache['course/'+cur];if(cd){const m=cd.modules.find(x=>x.id==id);if(m)m.title=t}route();ownerCall('owner/module','POST',{id,title:t},'Saved')}
 function ownerLogin(){
-  app.innerHTML=`<div class="card login"><div style="font-size:44px">🔐</div><h1>Owner login</h1><p>Enter the owner PIN to manage courses.</p><form id="of"><input id="pin" type="password" inputmode="numeric" placeholder="Owner PIN" autocomplete="current-password" required><div class="err" id="e"></div><button class="btn" style="width:100%">Open owner panel</button></form><p class="sm" style="margin-top:12px"><a href="#/login">← Back to learner login</a></p></div>`;
-  $('#of').onsubmit=async ev=>{ev.preventDefault();try{const r=await api('owner/login',{method:'POST',body:{pin:$('#pin').value}});token=r.token;me=r.user;localStorage.rooh_token=token;drawWho();location.hash='#/owner'}catch(e){if(e.code==='no_db')return noDb();$('#e').textContent=e.message}}}
+  app.innerHTML=`<div class="card lgr" style="max-width:440px;margin:6vh auto 0"><div class="eyebrow">Rooh Education</div><h2 style="margin-top:8px">Owner login</h2><p class="sm">Enter the owner PIN to manage courses.</p><form class="fm" id="of"><label>PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required><div class="err" id="e"></div><button class="btn" style="width:100%;margin-top:6px" id="ob">Open owner panel</button></form><p class="sm" style="margin-top:16px"><a href="#/login">← Back to learner sign in</a></p></div>`;
+  $('#of').onsubmit=async ev=>{ev.preventDefault();$('#e').textContent='';try{await busy($('#ob'),async()=>{const r=await api('owner/login',{method:'POST',body:{pin:$('#pin').value}});token=r.token;me=r.user;localStorage.rooh_token=token;localStorage.rooh_me=JSON.stringify(me);for(const k in cache)delete cache[k];location.hash='#/owner';route()})}catch(e){if(e.code==='no_db')return noDb();$('#e').textContent=e.message}}}
 async function owner(h,v){
   const tab=h[1]||'overview';
   if(tab==='course')return ocourse(h[2],v);
   if(tab==='lesson')return olesson(h[2],v);
-  const tabs=[['overview','Overview'],['courses','Courses'],['students','Students'],['comments','Comments'],['settings','Settings']];
-  const bar=`<h1 style="font-size:26px;margin-bottom:12px">Owner panel</h1><div class="tabs">${tabs.map(([k,n])=>`<a href="#/owner/${k}" class="${k===tab?'on':''}">${n}</a>`).join('')}</div>`;
-  let out='';
-  if(tab==='settings'){
-    out=`<div class="card" style="padding:18px;max-width:440px"><h2 style="font-size:20px">Change owner PIN</h2><form class="fm" id="pf"><label>New PIN (4 to 8 digits)</label><input id="np" type="password" inputmode="numeric" maxlength="8" required><div style="margin-top:14px"><button class="btn">Save PIN</button></div></form></div>`;
-    app.innerHTML=bar+out;
-    $('#pf').onsubmit=async ev=>{ev.preventDefault();try{await api('owner/pin',{method:'POST',body:{pin:$('#np').value}});$('#np').value='';toast('PIN updated')}catch(e){toast(e.message)}};
-    return}
-  const d=await api('owner/overview');if(v!==view)return;
-  const cmt=c=>`<div class="card" style="padding:12px 14px;margin-bottom:10px"><div class="row2"><b class="grow">${esc(c.name)} ${c.role!=='student'?'<span class="tag">Teacher</span>':''}</b><span class="sm">${ago(c.created_at)}</span></div><div class="sm" style="margin:2px 0 6px">on <a href="#/l/${c.lesson_id}">${esc(c.lesson_title)}</a></div><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(c.body)}</div><div style="margin-top:8px"><button class="ic danger" onclick="oa('comment/${c.id}','DELETE',null,'Comment deleted')">Delete</button></div></div>`;
-  if(tab==='overview'){
-    const k=d.counts;
-    out=`<div class="stats">${[['Learners',k.students],['Courses',k.courses],['Lessons',k.lessons],['Comments',k.comments],['Lessons completed',k.completions]].map(([n,x])=>`<div class="card st"><b>${x}</b><span>${n}</span></div>`).join('')}</div><div class="row2" style="margin:16px 0"><a class="btn" href="#/owner/course/new">+ New course</a><a class="btn ghost" href="#/">View learner side</a></div><h2 style="font-size:20px;margin-bottom:10px">Latest comments</h2>${d.comments.slice(0,5).map(cmt).join('')||'<p class="sm">No comments yet.</p>'}`}
-  if(tab==='courses'){
-    const {courses}=await api('courses');if(v!==view)return;
-    out=`<div class="row2" style="margin-bottom:12px"><a class="btn" href="#/owner/course/new">+ New course</a></div>${courses.map(c=>`<div class="card row2" style="padding:12px 14px;margin-bottom:10px"><span style="font-size:28px">${esc(c.emoji)}</span><div class="grow"><b>${esc(c.title)}</b><div class="sm">${c.total} lessons</div></div><a class="ic" href="#/owner/course/${c.id}">Edit</a><button class="ic" onclick="oMove('course',${c.id},-1)">↑</button><button class="ic" onclick="oMove('course',${c.id},1)">↓</button><button class="ic danger" onclick="oDel('course',${c.id},'this course and everything in it')">Delete</button></div>`).join('')||'<p class="sm">No courses yet.</p>'}`}
-  if(tab==='students'){
-    out=d.students.length?d.students.map(s=>`<div class="card row2" style="padding:12px 14px;margin-bottom:10px">${av(s.name,'student')}<div class="grow"><b>${esc(s.name)}</b><div class="sm">${esc(s.phone)} · joined ${new Date(s.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</div><div class="sm">${s.done} lessons done · ${s.comments} comments</div></div><button class="ic danger" onclick="oDel('student',${s.id},'this learner and their comments')">Remove</button></div>`).join(''):'<p class="sm">No learners have signed in yet.</p>'}
-  if(tab==='comments')out=d.comments.map(cmt).join('')||'<p class="sm">No comments yet.</p>';
-  app.innerHTML=bar+out}
+  const tabs=[['overview','Overview'],['courses','Courses'],['students','Learners'],['comments','Comments'],['settings','Settings']];
+  const bar=`<div class="eyebrow">Owner panel</div><h1 style="font-size:36px;margin:8px 0 22px">Manage Rooh Education</h1><div class="tabs">${tabs.map(([k,n])=>`<a href="#/owner/${k}" class="${k===tab?'on':''}">${n}</a>`).join('')}</div>`;
+  if(tab==='settings'){app.innerHTML=bar+`<div class="card" style="padding:24px;max-width:440px"><h2 style="font-size:22px">Change owner PIN</h2><form class="fm" id="pf"><label>New PIN (4 to 8 digits)</label><input id="np" type="password" inputmode="numeric" maxlength="8" required><div style="margin-top:16px"><button class="btn" id="pb">Save PIN</button></div></form></div>`;
+    $('#pf').onsubmit=async ev=>{ev.preventDefault();try{await busy($('#pb'),()=>api('owner/pin',{method:'POST',body:{pin:$('#np').value}}));$('#np').value='';toast('PIN updated')}catch(e){toast(e.message)}};return}
+  const cmt=c=>`<div class="card" style="padding:16px 18px;margin-bottom:12px"><div class="row2"><b class="grow">${esc(c.name)}${c.role!=='student'?' <span class="badge">Teacher</span>':''}</b><span class="sm">${ago(c.created_at)}</span></div><div class="sm" style="margin:2px 0 8px">on <a href="#/l/${c.lesson_id}">${esc(c.lesson_title)}</a></div><div style="white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2)">${esc(c.body)}</div><div style="margin-top:10px"><button class="ic dg" onclick="oDel('comment',${c.id},'this comment')">Delete</button></div></div>`;
+  const draw=d=>{let out='';
+    if(tab==='overview'){const k=d.counts;out=`<div class="stats">${[['Learners',k.students],['Courses',k.courses],['Lessons',k.lessons],['Comments',k.comments],['Completions',k.completions]].map(([n,x])=>`<div class="card st"><b>${x}</b><span>${n}</span></div>`).join('')}</div><div class="row2" style="margin:24px 0 30px"><a class="btn" href="#/owner/course/new">New course</a><a class="btn ghost" href="#/">View learner side</a></div><h2 style="font-size:22px;margin-bottom:14px">Latest comments</h2>${d.comments.slice(0,5).map(cmt).join('')||'<p class="sm">No comments yet.</p>'}`}
+    if(tab==='students')out=d.students.length?`<div class="card">${d.students.map(s=>`<div class="rowl">${av(s.name,'student')}<div class="grow"><b>${esc(s.name)}</b><div class="sm">${esc(s.phone)} · joined ${new Date(s.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${s.done} lessons done · ${s.comments} comments</div></div><button class="ic dg" onclick="oDel('student',${s.id},'this learner and their comments')">Remove</button></div>`).join('')}</div>`:'<p class="sm">No learners have signed in yet.</p>';
+    if(tab==='comments')out=d.comments.map(cmt).join('')||'<p class="sm">No comments yet.</p>';
+    app.innerHTML=bar+out};
+  if(tab==='courses')return swr('courses',v,({courses})=>{app.innerHTML=bar+`<div style="margin-bottom:16px"><a class="btn" href="#/owner/course/new">New course</a></div><div class="card">${courses.map(c=>`<div class="rowl"><span style="font-size:26px">${esc(c.emoji)}</span><div class="grow"><b>${esc(c.title)}</b><div class="sm">${c.total} lessons</div></div><a class="ic" href="#/owner/course/${c.id}">Edit</a><button class="ic" onclick="oMove('course',${c.id},-1)">↑</button><button class="ic" onclick="oMove('course',${c.id},1)">↓</button><button class="ic dg" onclick="oDel('course',${c.id},'this course and everything in it')">Delete</button></div>`).join('')||'<div class="rowl sm">No courses yet.</div>'}</div>`});
+  return swr('owner/overview',v,draw)}
 async function ocourse(id,v){
-  const isNew=id==='new';let c={title:'',description:'',emoji:'📖',color:'#4338ca'},mods=[];
-  if(!isNew){const r=await api('course/'+id);if(v!==view)return;c=r.course;mods=r.modules}
-  app.innerHTML=`<div class="crumb"><a href="#/owner/courses">← Courses</a></div><div class="card" style="padding:18px"><h2 style="font-size:22px">${isNew?'New course':'Course details'}</h2><form class="fm" id="cf"><label>Title</label><input id="ct" maxlength="80" required value="${esc(c.title)}"><label>Description</label><textarea id="cd" maxlength="300">${esc(c.description)}</textarea><div class="row2"><div><label>Emoji</label><input id="ce" maxlength="8" style="width:90px" value="${esc(c.emoji)}"></div><div><label>Colour</label><input id="cc" type="color" style="width:70px;height:44px;padding:2px" value="${esc(c.color)}"></div></div><div style="margin-top:14px"><button class="btn">${isNew?'Create course':'Save details'}</button></div></form></div>
-  ${isNew?'<p class="sm" style="margin:12px 4px">Save the course first, then add modules and lessons.</p>':`<h2 style="font-size:20px;margin:22px 0 10px">Modules and lessons</h2>${mods.map(m=>`<div class="card" style="margin-bottom:14px;overflow:hidden"><div class="row2 mh"><b class="grow">${esc(m.title)}</b><button class="ic" onclick="oMove('module',${m.id},-1)">↑</button><button class="ic" onclick="oMove('module',${m.id},1)">↓</button><button class="ic" data-rn="${m.id}">Rename</button><button class="ic danger" onclick="oDel('module',${m.id},'this module and its lessons')">Delete</button></div>${m.lessons.map(l=>`<div class="row2 lr"><span class="grow">${esc(l.title)}</span><a class="ic" href="#/owner/lesson/${l.id}">Edit</a><button class="ic" onclick="oMove('lesson',${l.id},-1)">↑</button><button class="ic" onclick="oMove('lesson',${l.id},1)">↓</button><button class="ic danger" onclick="oDel('lesson',${l.id},'this lesson')">Delete</button></div>`).join('')}<div style="padding:10px 14px"><a class="btn ghost" style="padding:8px 14px" href="#/owner/lesson/new-${m.id}">+ Add lesson</a></div></div>`).join('')}<button class="btn ghost" onclick="oAddModule(${c.id})">+ Add module</button>`}`;
-  app.querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>oRenModule(+b.dataset.rn,mods.find(x=>x.id==b.dataset.rn).title));
-  $('#cf').onsubmit=async ev=>{ev.preventDefault();try{const r=await api('owner/course',{method:'POST',body:{id:isNew?undefined:c.id,title:$('#ct').value,description:$('#cd').value,emoji:$('#ce').value,color:$('#cc').value}});toast('Saved');if(isNew)location.hash='#/owner/course/'+r.id;else route()}catch(e){toast(e.message)}}}
+  const isNew=id==='new';cur=isNew?0:+id;
+  const draw=({course:c,modules:mods})=>{
+    app.innerHTML=`<a class="back" href="#/owner/courses">← Courses</a><div class="card" style="padding:24px"><h2 style="font-size:24px">${isNew?'New course':'Course details'}</h2><form class="fm" id="cf"><label>Title</label><input id="ct" maxlength="80" required value="${esc(c.title)}"><label>Description</label><textarea id="cd" maxlength="300">${esc(c.description)}</textarea><div class="row2"><div><label>Emoji</label><input id="ce" maxlength="8" style="width:96px" value="${esc(c.emoji)}"></div><div><label>Accent colour</label><input id="cc" type="color" style="width:72px;height:46px;padding:3px" value="${esc(c.color)}"></div></div><div style="margin-top:20px"><button class="btn" id="cb">${isNew?'Create course':'Save details'}</button></div></form></div>
+    ${isNew?'<p class="sm" style="margin:14px 4px">Save the course first, then add modules and lessons.</p>':`<h2 style="font-size:22px;margin:34px 0 14px">Modules and lessons</h2>${mods.map(m=>`<div class="card list" style="margin-bottom:16px"><div class="rowl mh"><b class="grow">${esc(m.title)}</b><button class="ic" onclick="oMove('module',${m.id},-1)">↑</button><button class="ic" onclick="oMove('module',${m.id},1)">↓</button><button class="ic" data-rn="${m.id}">Rename</button><button class="ic dg" onclick="oDel('module',${m.id},'this module and its lessons')">Delete</button></div>${m.lessons.map(l=>`<div class="rowl"><span class="grow">${esc(l.title)}</span><a class="ic" href="#/owner/lesson/${l.id}">Edit</a><button class="ic" onclick="oMove('lesson',${l.id},-1)">↑</button><button class="ic" onclick="oMove('lesson',${l.id},1)">↓</button><button class="ic dg" onclick="oDel('lesson',${l.id},'this lesson')">Delete</button></div>`).join('')}<div class="rowl"><a class="btn ghost sm2" href="#/owner/lesson/new-${m.id}">Add lesson</a></div></div>`).join('')}<button class="btn ghost" onclick="oAddModule(${c.id})">Add module</button>`}`;
+    app.querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>oRenModule(+b.dataset.rn,mods.find(x=>x.id==b.dataset.rn).title));
+    $('#cf').onsubmit=async ev=>{ev.preventDefault();try{await busy($('#cb'),async()=>{const r=await api('owner/course',{method:'POST',body:{id:isNew?undefined:c.id,title:$('#ct').value,description:$('#cd').value,emoji:$('#ce').value,color:$('#cc').value}});toast('Saved');delete cache.courses;delete cache['owner/overview'];delete cache['course/'+r.id];if(isNew)location.hash='#/owner/course/'+r.id;else route()})}catch(e){toast(e.message)}}};
+  if(isNew)return draw({course:{title:'',description:'',emoji:'📖',color:'#1d2147'},modules:[]});
+  return swr('course/'+id,v,draw)}
 async function olesson(sid,v){
-  const isNew=sid.startsWith('new-');let l={title:'',body:'',video_url:'',prompt:'',require_comment:false},mid=null,id=null;
-  if(isNew)mid=+sid.slice(4);else{id=+sid;const d=await api('lesson/'+id);if(v!==view)return;l=d.lesson}
-  app.innerHTML=`<div class="crumb">${isNew?'<a href="javascript:history.back()">← Back</a>':`<a href="#/owner/course/${l.course_id}">← ${esc(l.course_title)}</a> · <a href="#/l/${id}">Preview as learner</a>`}</div><div class="card" style="padding:18px"><h2 style="font-size:22px">${isNew?'New lesson':'Edit lesson'}</h2><form class="fm" id="lf2"><label>Lesson title</label><input id="lt" maxlength="120" required value="${esc(l.title)}"><label>Video link (YouTube or Vimeo, optional)</label><input id="lv" maxlength="300" placeholder="https://www.youtube.com/watch?v=..." value="${esc(l.video_url)}"><label>Lesson text</label><textarea id="lb" rows="14" maxlength="20000">${esc(l.body)}</textarea><div class="sm">Leave a blank line between paragraphs. Start a line with "- " to make a bullet point.</div><label>Discussion question (optional)</label><textarea id="lp" rows="3" maxlength="500">${esc(l.prompt)}</textarea><label class="chk"><input type="checkbox" id="lr" ${l.require_comment?'checked':''}> Learners must post a comment before they can complete this lesson</label><div style="margin-top:16px"><button class="btn">${isNew?'Create lesson':'Save lesson'}</button></div></form></div>`;
-  $('#lf2').onsubmit=async ev=>{ev.preventDefault();try{const r=await api('owner/lesson',{method:'POST',body:{id,module_id:mid,title:$('#lt').value,video_url:$('#lv').value,body:$('#lb').value,prompt:$('#lp').value,require_comment:$('#lr').checked}});toast('Saved');if(isNew)location.hash='#/owner/lesson/'+r.id;else route()}catch(e){toast(e.message)}}}
+  const isNew=sid.startsWith('new-');
+  const draw=d=>{const l=isNew?{title:'',body:'',video_url:'',prompt:'',require_comment:false}:d.lesson,mid=isNew?+sid.slice(4):null,id=isNew?null:+sid;
+    app.innerHTML=`<div style="margin-bottom:18px">${isNew?'<a class="back" href="javascript:history.back()">← Back</a>':`<a class="back" href="#/owner/course/${l.course_id}">← ${esc(l.course_title)}</a>`}</div><div class="card" style="padding:24px"><div class="row2" style="justify-content:space-between"><h2 style="font-size:24px">${isNew?'New lesson':'Edit lesson'}</h2>${isNew?'':`<a class="ic" href="#/l/${id}">Preview as learner</a>`}</div><form class="fm" id="lf2"><label>Lesson title</label><input id="lt" maxlength="120" required value="${esc(l.title)}"><label>Video link (YouTube or Vimeo, optional)</label><input id="lv" maxlength="300" placeholder="https://" value="${esc(l.video_url)}"><label>Lesson text</label><textarea id="lb" rows="14" maxlength="20000">${esc(l.body)}</textarea><div class="sm" style="margin-top:6px">Leave a blank line between paragraphs. Start a line with "- " for a bullet point.</div><label>Discussion question (optional)</label><textarea id="lp" rows="3" maxlength="500">${esc(l.prompt)}</textarea><label class="chk"><input type="checkbox" id="lr" ${l.require_comment?'checked':''}> Learners must post a comment before they can complete this lesson</label><div style="margin-top:22px"><button class="btn" id="lb2">${isNew?'Create lesson':'Save lesson'}</button></div></form></div>`;
+    $('#lf2').onsubmit=async ev=>{ev.preventDefault();try{await busy($('#lb2'),async()=>{const r=await api('owner/lesson',{method:'POST',body:{id,module_id:mid,title:$('#lt').value,video_url:$('#lv').value,body:$('#lb').value,prompt:$('#lp').value,require_comment:$('#lr').checked}});toast('Saved');for(const k in cache)delete cache[k];if(isNew)location.hash='#/owner/lesson/'+r.id;else route()})}catch(e){toast(e.message)}}};
+  if(isNew)return draw({});
+  return swr('lesson/'+sid,v,draw)}
 addEventListener('hashchange',route);route();
+if(token&&me)api('me').then(r=>{me=r.user;localStorage.rooh_me=JSON.stringify(me);drawWho()}).catch(()=>{});
 </script></body></html>
