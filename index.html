@@ -1,11 +1,11 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reading Tree Stock</title><style>
 :root{--g:#1f6f50;--gl:#e7f3ed;--r:#dc2626;--m:#6b7a73;--b:#e5ebe8}*{box-sizing:border-box;margin:0}
 body{font:15px system-ui,sans-serif;background:#f6f8f7;color:#1c2b25}
-header{background:linear-gradient(135deg,#1f6f50,#2f9468);color:#fff;padding:20px 20px 0}
+header{background:linear-gradient(135deg,#1f6f50,#2f9468);color:#fff;padding:20px max(20px,calc((100% - 1100px)/2 + 12px)) 0}
 h1{font-size:22px}header p{opacity:.8;font-size:13px;margin:2px 0 14px}
 nav{display:flex;gap:4px;overflow-x:auto}nav button{background:0;border:0;color:#d6efe3;padding:10px 14px;font:600 14px system-ui;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}nav button.on{background:#f6f8f7;color:var(--g)}
-main{max-width:900px;margin:auto;padding:12px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+main{max-width:1100px;margin:auto;padding:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
 .c{background:#fff;border:1px solid var(--b);border-radius:14px;padding:16px}.c b{font-size:28px;display:block}.c span{color:var(--m);font-size:13px}.c.w{background:#fff3f3;border-color:#f5b5b5}
 h2{font-size:16px;margin:18px 0 8px}
 table{display:block;overflow-x:auto;white-space:nowrap;width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--b);border-radius:14px}
@@ -15,6 +15,8 @@ th,td{padding:10px;text-align:center;border-bottom:1px solid var(--b)}th{backgro
 .lo{color:var(--r);font-weight:700}.ok{color:var(--g);font-weight:700}
 .tag{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--gl);color:var(--g)}.tag.r{background:#fde8e8;color:var(--r)}
 .note{color:var(--m);font-size:12px;margin-top:10px}
+nav button:not(.on):hover{background:#ffffff22}table+p{margin-top:12px}.bt:hover,.q button:hover{background:var(--gl)}
+@media(min-width:900px){body{font-size:16px}h1{font-size:26px}h2{font-size:18px}table{display:table;white-space:normal;overflow:visible}th,td{padding:12px 14px}.c b{font-size:30px}.c span{font-size:14px}.note{font-size:13px}main{padding:20px 12px 60px}}
 </style></head><body>
 <header><h1>🌳 Reading Tree</h1><p>Uniform · Books · Story Library — stock tracker</p>
 <nav id="nav"></nav></header><main id="m"></main>
