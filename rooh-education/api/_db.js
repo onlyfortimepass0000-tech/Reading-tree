@@ -1,17 +1,24 @@
-let sql;
+const { AsyncLocalStorage } = require('async_hooks');
+const als = new AsyncLocalStorage();
+let raw;
 if (process.env.USE_PGLITE) {
   const { PGlite } = require('@electric-sql/pglite');
   const db = new PGlite();
-  sql = async (t, p = []) => (await db.query(t, p)).rows;
+  raw = async (t, p = []) => (await db.query(t, p)).rows;
 } else {
   const { neon } = require('@neondatabase/serverless');
   const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
   const n = url ? neon(url) : null;
-  sql = async (t, p = []) => {
+  raw = async (t, p = []) => {
     if (!n) throw Object.assign(new Error('no_db'), { code: 'no_db' });
     return n.query(t, p);
   };
 }
+
+const sql = async (t, p) => {
+  const st = als.getStore(), s = Date.now();
+  try { return await raw(t, p); } finally { if (st) { st.ms += Date.now() - s; st.n++; } }
+};
 
 const DDL = [
   `CREATE TABLE IF NOT EXISTS meta(k text PRIMARY KEY, v text)`,
@@ -44,4 +51,4 @@ function init() {
   return ready;
 }
 
-module.exports = { sql, init };
+module.exports = { sql, init, als };
