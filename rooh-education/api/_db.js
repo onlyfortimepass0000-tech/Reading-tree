@@ -29,6 +29,10 @@ let ready;
 function init() {
   if (!ready) {
     ready = (async () => {
+      try {
+        const q = await sql(`SELECT v FROM meta WHERE k='seeded'`);
+        if (q[0] && q[0].v === '2') return;
+      } catch (e) { if (e && e.code === 'no_db') throw e; }
       for (const s of DDL) await sql(s);
       const r = await sql(`INSERT INTO meta(k,v) VALUES('seeded','2') ON CONFLICT (k) DO UPDATE SET v='2' WHERE meta.v<>'2' RETURNING k`);
       if (r.length) {
