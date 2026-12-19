@@ -1,0 +1,43 @@
+let sql;
+if (process.env.USE_PGLITE) {
+  const { PGlite } = require('@electric-sql/pglite');
+  const db = new PGlite();
+  sql = async (t, p = []) => (await db.query(t, p)).rows;
+} else {
+  const { neon } = require('@neondatabase/serverless');
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  const n = url ? neon(url) : null;
+  sql = async (t, p = []) => {
+    if (!n) throw Object.assign(new Error('no_db'), { code: 'no_db' });
+    return n.query(t, p);
+  };
+}
+
+const DDL = [
+  `CREATE TABLE IF NOT EXISTS meta(k text PRIMARY KEY, v text)`,
+  `CREATE TABLE IF NOT EXISTS users(id serial PRIMARY KEY, name text NOT NULL, phone text UNIQUE NOT NULL, role text NOT NULL DEFAULT 'student', created_at timestamptz NOT NULL DEFAULT now())`,
+  `CREATE TABLE IF NOT EXISTS sessions(token text PRIMARY KEY, user_id int NOT NULL REFERENCES users(id) ON DELETE CASCADE, created_at timestamptz NOT NULL DEFAULT now())`,
+  `CREATE TABLE IF NOT EXISTS courses(id serial PRIMARY KEY, title text NOT NULL, description text NOT NULL DEFAULT '', emoji text NOT NULL DEFAULT '📖', color text NOT NULL DEFAULT '#1f6f50', position int NOT NULL DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS modules(id serial PRIMARY KEY, course_id int NOT NULL REFERENCES courses(id) ON DELETE CASCADE, title text NOT NULL, position int NOT NULL DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS lessons(id serial PRIMARY KEY, module_id int NOT NULL REFERENCES modules(id) ON DELETE CASCADE, title text NOT NULL, body text NOT NULL DEFAULT '', video_url text, prompt text, require_comment boolean NOT NULL DEFAULT false, position int NOT NULL DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS progress(user_id int NOT NULL REFERENCES users(id) ON DELETE CASCADE, lesson_id int NOT NULL REFERENCES lessons(id) ON DELETE CASCADE, done_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(user_id, lesson_id))`,
+  `CREATE TABLE IF NOT EXISTS comments(id serial PRIMARY KEY, lesson_id int NOT NULL REFERENCES lessons(id) ON DELETE CASCADE, user_id int NOT NULL REFERENCES users(id) ON DELETE CASCADE, parent_id int REFERENCES comments(id) ON DELETE CASCADE, body text NOT NULL, deleted boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS comments_lesson ON comments(lesson_id)`,
+];
+
+let ready;
+function init() {
+  if (!ready) {
+    ready = (async () => {
+      for (const s of DDL) await sql(s);
+      const r = await sql(`INSERT INTO meta(k,v) VALUES('seeded','1') ON CONFLICT DO NOTHING RETURNING k`);
+      if (r.length) {
+        try { await require('./_seed')(sql); }
+        catch (e) { await sql(`DELETE FROM meta WHERE k='seeded'`); await sql(`TRUNCATE courses, users RESTART IDENTITY CASCADE`); throw e; }
+      }
+    })().catch((e) => { ready = null; throw e; });
+  }
+  return ready;
+}
+
+module.exports = { sql, init };

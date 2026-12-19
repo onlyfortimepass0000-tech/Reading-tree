@@ -1,0 +1,152 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1f6f50"><title>Reading Tree · Learn</title>
+<style>
+:root{--g:#1f6f50;--g2:#2f9468;--gl:#e7f3ed;--bg:#fbf8f1;--ink:#1c2b25;--m:#6b7a73;--b:#e6e1d4;--r:#dc2626;--card:#fff}
+*{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%}
+body{font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.25}
+a{color:var(--g)}button{font:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;box-shadow:0 2px 10px #0002}
+.top>div{max-width:1100px;margin:auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{font:700 20px Georgia,serif;color:#fff;text-decoration:none}
+.who{display:flex;align-items:center;gap:8px;font-size:14px}
+.who .nm{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.out{background:#ffffff26;color:#fff;border:0;border-radius:8px;padding:7px 12px;font-size:13px}
+main{max-width:1100px;margin:auto;padding:20px 16px 60px}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex:none}
+.btn{background:var(--g);color:#fff;border:0;border-radius:12px;padding:12px 20px;font-weight:700;text-decoration:none;display:inline-block;text-align:center}
+.btn:hover{background:#185a41}.btn:disabled{background:#b9c7c0;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--g);border:1.5px solid var(--g)}
+.card{background:var(--card);border:1px solid var(--b);border-radius:18px}
+.login{max-width:440px;margin:6vh auto 0;padding:28px 22px;text-align:center}
+.login h1{font-size:28px;margin:8px 0}.login p{color:var(--m);margin-bottom:18px}
+.login input{width:100%;padding:14px;border:1.5px solid var(--b);border-radius:12px;font-size:16px;margin-bottom:12px}
+.login input:focus,textarea:focus{outline:2px solid var(--g2);border-color:transparent}
+.err{color:var(--r);font-size:14px;margin:0 0 10px}
+.hero{margin-bottom:22px}.hero h1{font-size:30px}.hero p{color:var(--m)}
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+.cc{overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:.15s}
+.cc:hover{transform:translateY(-3px);box-shadow:0 10px 26px #0000001a}
+.cov{height:110px;display:grid;place-items:center;font-size:52px;color:#fff}
+.cb{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}.cb h3{font-size:20px}.cb p{color:var(--m);font-size:15px;flex:1}
+.bar{height:8px;background:#e9efe9;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g2);border-radius:99px}
+.sm{font-size:13px;color:var(--m)}
+.crumb{font-size:14px;margin-bottom:12px}.crumb a{text-decoration:none}
+.ch{padding:22px;margin-bottom:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.ch .em{font-size:44px}.ch h1{font-size:26px}.ch .tx{flex:1;min-width:220px}
+.mod{margin-bottom:16px}.mod h3{font-size:18px;margin-bottom:8px}
+.ls{display:flex;align-items:center;gap:12px;padding:13px 16px;text-decoration:none;color:inherit;border-top:1px solid var(--b)}
+.ls:first-child{border-top:0}.ls:hover{background:#f6faf7}
+.ck{width:26px;height:26px;border-radius:50%;border:2px solid #c9d4cd;display:grid;place-items:center;font-size:14px;color:#fff;flex:none}
+.ck.on{background:var(--g2);border-color:var(--g2)}.ls .t{flex:1}.ls .cm{font-size:13px;color:var(--m)}
+.lw{display:grid;gap:18px;grid-template-columns:1fr}
+.side{display:none}.side .card{padding:14px}.side h4{font:700 13px system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--m);margin:10px 0 4px}
+.side a{display:flex;gap:8px;align-items:center;padding:7px 6px;border-radius:8px;text-decoration:none;color:inherit;font-size:14px}.side a:hover{background:#f1f6f2}.side a.cur{background:var(--gl);font-weight:700}
+details.ol{margin-bottom:6px}details.ol summary{padding:12px 16px;font-weight:700;cursor:pointer;color:var(--g)}details.ol .side-in{padding:0 12px 12px}
+.les{padding:22px 18px}.les h1{font-size:28px;margin-bottom:4px}.les .mt{color:var(--m);font-size:14px;margin-bottom:16px}
+.body p{margin-bottom:14px;font-size:17px}.body ul{margin:0 0 14px 22px;font-size:17px}.body li{margin-bottom:5px}.body b{font-family:Georgia,serif}
+.vid{position:relative;padding-top:56.25%;margin-bottom:16px;border-radius:14px;overflow:hidden}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.disc{margin-top:24px;padding-top:20px;border-top:2px dashed var(--b)}.disc h2{font-size:22px;margin-bottom:10px}
+.prompt{background:var(--gl);border-radius:14px;padding:14px 16px;margin-bottom:14px}.prompt b{display:block;font-size:13px;text-transform:uppercase;color:var(--g);letter-spacing:.04em}
+textarea{width:100%;min-height:84px;padding:12px;border:1.5px solid var(--b);border-radius:12px;font:inherit;resize:vertical}
+.cmts{margin-top:16px;display:flex;flex-direction:column;gap:14px}
+.cm1{display:flex;gap:10px}.cm1 .cbd{flex:1;min-width:0}
+.bub{background:#f6f3ea;border-radius:14px;padding:10px 14px}
+.bub .h{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px}.bub .h b{font-size:15px}
+.tag{background:var(--g);color:#fff;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:700}
+.bub p{margin-top:2px;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere}
+.act{font-size:13px;color:var(--m);margin:3px 0 0 6px;display:flex;gap:14px}.act button{background:none;border:0;color:var(--m);padding:2px 0;font-size:13px}.act button:hover{color:var(--g)}
+.rep{margin:10px 0 0 18px;display:flex;flex-direction:column;gap:10px;border-left:2px solid var(--b);padding-left:12px}
+.rf{margin-top:8px}.rf textarea{min-height:56px}.rf .row{display:flex;gap:8px;margin-top:6px}
+.fin{margin-top:24px;padding:16px;border-radius:14px;background:#fff;border:1.5px solid var(--b);display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.fin .hint{font-size:14px;color:var(--m);flex:1;min-width:200px}
+.nav2{display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nodb{max-width:560px;margin:8vh auto;padding:26px;text-align:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1c2b25;color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;z-index:30;max-width:90%}
+.load{text-align:center;color:var(--m);padding:40px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}.les{padding:30px}.hero h1{font-size:34px}}
+@media(min-width:960px){.grid{grid-template-columns:repeat(3,1fr)}.lw{grid-template-columns:minmax(0,1fr) 300px;align-items:start}.side{display:block;position:sticky;top:78px}details.ol{display:none}.les h1{font-size:32px}}
+</style></head><body>
+<div class="top"><div><a class="logo" href="#/">🌳 Reading Tree</a><div class="who" id="who"></div></div></div>
+<main id="app"><div class="load">Loading…</div></main>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token=localStorage.rtl_token||'',me=null,timer=null,view=0;
+const COLORS=['#1f6f50','#b45309','#4f46e5','#be185d','#0e7490','#7c3aed'];
+const av=(n,r)=>`<span class="av" style="background:${r==='teacher'?'#1f6f50':COLORS[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length]}">${esc((n.match(/\p{L}/u)||['?'])[0].toUpperCase())}</span>`;
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2800)}
+async function api(path,opt={}){
+  const r=await fetch('/api/'+path,{method:opt.method||'GET',headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:opt.body?JSON.stringify(opt.body):undefined});
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status===401&&path!=='login'){logout(true);throw 0}
+  if(!r.ok){const e=new Error(j.error||'Error');e.code=j.error;throw e}
+  return j}
+function logout(silent){token='';me=null;localStorage.removeItem('rtl_token');drawWho();if(!silent)toast('Logged out');location.hash='#/login';route()}
+function drawWho(){$('#who').innerHTML=me?`${av(me.name,me.role)}<span class="nm">${esc(me.name)}</span><button class="out" onclick="logout()">Log out</button>`:''}
+function ago(d){const s=(Date.now()-new Date(d))/1000;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' hr ago';if(s<604800)return Math.floor(s/86400)+' days ago';return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}
+function noDb(){app.innerHTML=`<div class="card nodb"><div style="font-size:44px">🔌</div><h2>Database not connected yet</h2><p class="sm" style="margin-top:8px">The course site is running, but its Neon database has not been attached to this Vercel project. Once it is connected, everything loads automatically.</p></div>`}
+async function route(){
+  clearInterval(timer);const v=++view;const h=location.hash.replace(/^#\/?/,'').split('/');
+  if(!token){if(h[0]!=='login')return location.hash='#/login';return login()}
+  try{
+    if(!me){me=(await api('me')).user;drawWho()}
+    if(v!==view)return;
+    if(h[0]==='c')return course(+h[1],v);
+    if(h[0]==='l')return lesson(+h[1],v);
+    return home(v)
+  }catch(e){if(e&&e.code==='no_db')return noDb();if(e)app.innerHTML=`<div class="load">${esc(e.message||'Something went wrong')} <br><a href="#/">Go home</a></div>`}
+}
+function login(){
+  app.innerHTML=`<div class="card login"><div style="font-size:48px">📚</div><h1>Welcome to Reading Tree</h1><p>Free story and rhyme courses for our school families. Enter your name and phone number to begin.</p>
+  <form id="lf"><input id="n" placeholder="Your name" autocomplete="name" required><input id="p" placeholder="Phone number (10 digits)" inputmode="numeric" autocomplete="tel" required><div class="err" id="e"></div><button class="btn" style="width:100%" id="go">Start learning</button></form><p class="sm" style="margin:14px 0 0">No password needed. Use the same phone number next time to find your progress.</p></div>`;
+  $('#lf').onsubmit=async ev=>{ev.preventDefault();$('#go').disabled=true;$('#e').textContent='';
+    try{const r=await api('login',{method:'POST',body:{name:$('#n').value,phone:$('#p').value}});token=r.token;me=r.user;localStorage.rtl_token=token;drawWho();location.hash='#/'}
+    catch(e){$('#go').disabled=false;if(e.code==='no_db')return noDb();$('#e').textContent=e.message}}}
+async function home(v){
+  const {courses}=await api('courses');if(v!==view)return;
+  app.innerHTML=`<div class="hero"><h1>Hello, ${esc(me.name.split(' ')[0])} 👋</h1><p>Pick a course and learn together at your own pace.</p></div><div class="grid">${courses.map(c=>{const pc=c.total?Math.round(c.done/c.total*100):0;return`<a class="card cc" href="#/c/${c.id}"><div class="cov" style="background:linear-gradient(135deg,${c.color},${c.color}bb)">${esc(c.emoji)}</div><div class="cb"><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p><div class="bar"><i style="width:${pc}%"></i></div><div class="sm">${c.done} of ${c.total} lessons done</div><span class="btn">${c.done===0?'Start course':c.done>=c.total?'Review':'Continue'}</span></div></a>`}).join('')}</div>`}
+async function course(id,v){
+  const {course:c,modules}=await api('course/'+id);if(v!==view)return;
+  const all=modules.flatMap(m=>m.lessons),done=all.filter(l=>l.done).length,nxt=all.find(l=>!l.done)||all[0],pc=all.length?Math.round(done/all.length*100):0;
+  app.innerHTML=`<div class="crumb"><a href="#/">← All courses</a></div><div class="card ch"><div class="em">${esc(c.emoji)}</div><div class="tx"><h1>${esc(c.title)}</h1><p class="sm" style="font-size:15px;margin:4px 0 10px">${esc(c.description)}</p><div class="bar"><i style="width:${pc}%"></i></div><div class="sm">${done} of ${all.length} lessons done · ${pc}%</div></div>${nxt?`<a class="btn" href="#/l/${nxt.id}">${done?'Continue':'Start'}</a>`:''}</div>
+  ${modules.map(m=>`<div class="mod"><h3>${esc(m.title)}</h3><div class="card">${m.lessons.map(l=>`<a class="ls" href="#/l/${l.id}"><span class="ck ${l.done?'on':''}">${l.done?'✓':''}</span><span class="t">${esc(l.title)}</span><span class="cm">💬 ${l.comments}</span></a>`).join('')}</div></div>`).join('')}`}
+function body(t){return String(t).split(/\n\n+/).map(b=>{const L=b.split('\n');const out=[];let ul=[];const fl=()=>{if(ul.length)out.push('<ul>'+ul.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>');ul=[]};
+  for(const l of L){if(/^- /.test(l))ul.push(l.slice(2));else{fl();if(l.trim())out.push(`<p>${esc(l)}</p>`)}}fl();return out.join('')}).join('')}
+function vid(u){if(!u)return'';const m=u.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/);if(m)return`<div class="vid"><iframe src="https://www.youtube.com/embed/${m[1]}" allowfullscreen loading="lazy"></iframe></div>`;const v=u.match(/vimeo\.com\/(\d+)/);return v?`<div class="vid"><iframe src="https://player.vimeo.com/video/${v[1]}" allowfullscreen loading="lazy"></iframe></div>`:''}
+async function lesson(id,v){
+  const d=await api('lesson/'+id);if(v!==view)return;
+  const {lesson:l}=d,cr=await api('course/'+l.course_id);if(v!==view)return;
+  const outline=cr.modules.map(m=>`<h4>${esc(m.title)}</h4>${m.lessons.map(x=>`<a href="#/l/${x.id}" class="${x.id===id?'cur':''}"><span class="ck ${x.done?'on':''}" style="width:20px;height:20px;font-size:11px">${x.done?'✓':''}</span>${esc(x.title)}</a>`).join('')}`).join('');
+  app.innerHTML=`<div class="crumb"><a href="#/">Courses</a> / <a href="#/c/${l.course_id}">${esc(l.course_title)}</a></div>
+  <details class="ol card"><summary>📋 Course outline</summary><div class="side-in">${outline}</div></details>
+  <div class="lw"><div class="card les"><h1>${esc(l.title)}</h1><div class="mt">${esc(l.module_title)}</div>${vid(l.video_url)}<div class="body">${body(l.body)}</div>
+  <div class="disc"><h2>💬 Discussion</h2>${l.prompt?`<div class="prompt"><b>Talk about it</b>${esc(l.prompt)}${l.require_comment?'<div class="sm" style="margin-top:6px">✍️ Please post a comment to complete this lesson.</div>':''}</div>`:''}
+  <textarea id="nc" maxlength="1000" placeholder="Write your thoughts for other parents to read…"></textarea><div style="margin-top:8px"><button class="btn" id="post">Post comment</button></div><div class="cmts" id="cm"></div></div>
+  <div class="fin" id="fin"></div><div class="nav2" id="nav2"></div></div><aside class="side"><div class="card">${outline}</div></aside></div>`;
+  $('#post').onclick=()=>send(id,$('#nc'),null,$('#post'));
+  paint(d,id);
+  timer=setInterval(async()=>{try{if(document.activeElement&&document.activeElement.tagName==='TEXTAREA')return;paint(await api('lesson/'+id),id)}catch(e){}},15000);
+}
+function paint(d,id){
+  const cs=d.comments,top=cs.filter(c=>!c.parent_id);
+  const one=(c,sub)=>`<div class="cm1">${av(c.name,c.role)}<div class="cbd"><div class="bub"><div class="h"><b>${esc(c.name)}</b>${c.role==='teacher'?'<span class="tag">Teacher</span>':''}<span class="sm">${ago(c.created_at)}</span></div><p>${esc(c.body)}</p></div><div class="act">${sub?'':`<button data-r="${c.id}">Reply</button>`}${c.uid===d.me.id||d.me.role==='teacher'?`<button data-d="${c.id}">Delete</button>`:''}</div>${sub?'':`<div class="rf" id="rf${c.id}" hidden></div>`}${sub?'':(()=>{const r=cs.filter(x=>x.parent_id===c.id);return r.length?`<div class="rep">${r.map(x=>one(x,true)).join('')}</div>`:''})()}</div></div>`;
+  const box=$('#cm');if(!box)return;
+  const open=[...box.querySelectorAll('.rf:not([hidden])')].map(e=>({id:e.id,v:e.querySelector('textarea')?.value}));
+  box.innerHTML=top.length?top.map(c=>one(c,false)).join(''):'<p class="sm">No comments yet. Be the first to share!</p>';
+  open.forEach(o=>{const e=$('#'+o.id);if(e){openReply(e,id);e.querySelector('textarea').value=o.v||''}});
+  box.onclick=async ev=>{const r=ev.target.dataset.r,x=ev.target.dataset.d;
+    if(r){const e=$('#rf'+r);e.hidden?openReply(e,id):e.hidden=true}
+    if(x&&confirm('Delete this comment?')){try{await api('comment/'+x,{method:'DELETE'});paint(await api('lesson/'+id),id)}catch(e){toast(e.message)}}};
+  const l=d.lesson,need=l.require_comment&&!d.hasCommented&&!d.done;
+  $('#fin').innerHTML=d.done?`<div class="hint">✅ Lesson complete. Well done!</div><button class="btn ghost" id="undo">Mark as not done</button>`:`<div class="hint">${need?'Post a comment above to unlock this button.':'Finished reading? Mark this lesson as complete.'}</div><button class="btn" id="fc" ${need?'disabled':''}>✓ Mark as complete</button>`;
+  const fc=$('#fc'),un=$('#undo');
+  if(fc)fc.onclick=async()=>{fc.disabled=true;try{await api('lesson/'+id+'/complete',{method:'POST',body:{done:true}});toast('Lesson complete! 🎉');paint(await api('lesson/'+id),id)}catch(e){toast(e.code==='comment_required'?'Please post a comment first.':e.message);fc.disabled=false}};
+  if(un)un.onclick=async()=>{await api('lesson/'+id+'/complete',{method:'POST',body:{done:false}});paint(await api('lesson/'+id),id)};
+  $('#nav2').innerHTML=`${d.prev?`<a class="btn ghost" href="#/l/${d.prev}">← Previous</a>`:'<span></span>'}${d.next?`<a class="btn ${d.done?'':'ghost'}" href="#/l/${d.next}">Next lesson →</a>`:`<a class="btn ${d.done?'':'ghost'}" href="#/c/${l.course_id}">Back to course</a>`}`;
+}
+function openReply(e,id){e.hidden=false;e.innerHTML=`<textarea maxlength="1000" placeholder="Write a reply…"></textarea><div class="row"><button class="btn" style="padding:8px 16px">Reply</button><button class="btn ghost" style="padding:8px 16px">Cancel</button></div>`;
+  const [a,b]=e.querySelectorAll('button');b.onclick=()=>e.hidden=true;a.onclick=()=>send(id,e.querySelector('textarea'),+e.id.slice(2),a)}
+async function send(id,ta,parent,btn){const t=ta.value.trim();if(!t)return toast('Please write something first.');btn.disabled=true;
+  try{await api('lesson/'+id+'/comments',{method:'POST',body:{body:t,parent_id:parent}});ta.value='';const rf=ta.closest('.rf');if(rf)rf.hidden=true;paint(await api('lesson/'+id),id);toast('Posted!')}catch(e){toast(e.message)}btn.disabled=false}
+addEventListener('hashchange',route);route();
+</script></body></html>
