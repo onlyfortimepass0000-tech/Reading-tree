@@ -10,7 +10,9 @@ module.exports = async (req, res) => {
   };
   try {
     await init();
-    const p = new URL(req.url, 'http://x').pathname.replace(/^\/api\/?/, '').split('/').filter(Boolean);
+    const uo = new URL(req.url, 'http://x');
+    const raw = uo.searchParams.get('path');
+    const p = (raw !== null ? raw : uo.pathname.replace(/^\/api\/?/, '')).split('/').filter(Boolean);
     const m = req.method;
     const b = req.body && typeof req.body === 'object' ? req.body : {};
     const num = (v) => (/^\d+$/.test(v || '') ? parseInt(v, 10) : null);
