@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { sql, init } = require('./_db');
+const { sql, init, als } = require('./_db');
 const hash = (s) => crypto.createHash('sha256').update('rooh:' + s).digest('hex');
 const tries = new Map();
 const TBL = { course: 'courses', module: 'modules', lesson: 'lessons' };
@@ -20,8 +20,22 @@ async function outline(cid, uid) {
   return modules;
 }
 
-module.exports = async (req, res) => {
+const sess = new Map();
+async function authUser(tok) {
+  const c = sess.get(tok);
+  if (c && c.t > Date.now()) return c.u;
+  const u = (await sql(`SELECT u.id,u.name,u.role FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=$1`, [tok]))[0] || null;
+  if (u) sess.set(tok, { u, t: Date.now() + 300000 });
+  return u;
+}
+
+module.exports = (req, res) => als.run({ ms: 0, n: 0 }, () => handler(req, res));
+
+async function handler(req, res) {
+  const t0 = Date.now();
   const send = (c, o) => {
+    const st = als.getStore();
+    if (st) res.setHeader('server-timing', `app;dur=${Date.now() - t0}, db;dur=${st.ms};desc="${st.n} queries"`);
     res.statusCode = c;
     res.setHeader('content-type', 'application/json');
     res.setHeader('cache-control', 'no-store');
@@ -64,7 +78,7 @@ module.exports = async (req, res) => {
     }
 
     const tok = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-    const u = tok ? (await sql(`SELECT u.id,u.name,u.role FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=$1`, [tok]))[0] : null;
+    const u = tok ? await authUser(tok) : null;
     if (!u) return send(401, { error: 'login' });
 
     if (p[0] === 'me') return send(200, { user: u });
@@ -156,6 +170,34 @@ module.exports = async (req, res) => {
       const [cr, modules] = await Promise.all([sql(`SELECT id,title,description,emoji,color FROM courses WHERE id=$1`, [id]), outline(id, u.id)]);
       if (!cr[0]) return send(404, { error: 'Course not found' });
       return send(200, { course: cr[0], modules });
+    }
+
+    if (p[0] === 'lesson' && m === 'GET' && !p[2]) {
+      const id = num(p[1]);
+      const r = id && (await sql(
+        `WITH L AS (SELECT l.id,l.title,l.body,l.video_url,l.prompt,l.require_comment,mo.title AS module_title,c.id AS course_id,c.title AS course_title
+           FROM lessons l JOIN modules mo ON mo.id=l.module_id JOIN courses c ON c.id=mo.course_id WHERE l.id=$1)
+         SELECT (SELECT row_to_json(L) FROM L) AS lesson,
+          (SELECT COALESCE(json_agg(row_to_json(q) ORDER BY q.created_at,q.id),'[]'::json) FROM
+            (SELECT cm.id,cm.parent_id,cm.body,cm.created_at,us.id AS uid,us.name,us.role FROM comments cm JOIN users us ON us.id=cm.user_id WHERE cm.lesson_id=$1 AND NOT cm.deleted) q) AS comments,
+          EXISTS(SELECT 1 FROM progress WHERE user_id=$2 AND lesson_id=$1) AS done,
+          (SELECT COALESCE(json_agg(json_build_object('mid',mo.id,'mtitle',mo.title,'lid',l2.id,'ltitle',l2.title,'done',(pr.user_id IS NOT NULL),
+             'comments',(SELECT count(*) FROM comments x WHERE x.lesson_id=l2.id AND NOT x.deleted)) ORDER BY mo.position,mo.id,l2.position,l2.id),'[]'::json)
+           FROM modules mo LEFT JOIN lessons l2 ON l2.module_id=mo.id LEFT JOIN progress pr ON pr.lesson_id=l2.id AND pr.user_id=$2
+           WHERE mo.course_id=(SELECT course_id FROM L)) AS orows`, [id, u.id]))[0];
+      if (!r || !r.lesson) return send(404, { error: 'Lesson not found' });
+      const outl = [];
+      for (const x of r.orows) {
+        let mo = outl.find((y) => y.id === x.mid);
+        if (!mo) outl.push((mo = { id: x.mid, title: x.mtitle, lessons: [] }));
+        if (x.lid) mo.lessons.push({ id: x.lid, title: x.ltitle, done: x.done, comments: Number(x.comments) });
+      }
+      const ids = outl.flatMap((mo) => mo.lessons.map((x) => x.id));
+      const i = ids.indexOf(id);
+      return send(200, {
+        lesson: r.lesson, done: !!r.done, prev: ids[i - 1] || null, next: ids[i + 1] || null,
+        comments: r.comments, outline: outl, hasCommented: r.comments.some((c) => c.uid === u.id), me: u,
+      });
     }
 
     if (p[0] === 'lesson') {
