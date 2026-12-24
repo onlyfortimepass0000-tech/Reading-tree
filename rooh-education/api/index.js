@@ -77,6 +77,16 @@ async function handler(req, res) {
       return send(200, { token, user: ou });
     }
 
+    if (p[0] === 'image' && m === 'GET') {
+      const iid = num(p[1]);
+      const im = iid && (await sql(`SELECT mime,data FROM images WHERE id=$1`, [iid]))[0];
+      if (!im) { res.statusCode = 404; return res.end('Not found'); }
+      res.statusCode = 200;
+      res.setHeader('content-type', im.mime);
+      res.setHeader('cache-control', 'public, max-age=31536000, immutable');
+      return res.end(Buffer.from(im.data, 'base64'));
+    }
+
     const tok = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
     const u = tok ? await authUser(tok) : null;
     if (!u) return send(401, { error: 'login' });
@@ -94,6 +104,13 @@ async function handler(req, res) {
         const students = await sql(`SELECT us.id,us.name,us.phone,us.created_at,(SELECT count(*) FROM progress pr WHERE pr.user_id=us.id)::int AS done,(SELECT count(*) FROM comments cm WHERE cm.user_id=us.id AND NOT cm.deleted)::int AS comments FROM users us WHERE us.role='student' AND us.phone NOT LIKE 'seed-%' ORDER BY us.created_at DESC LIMIT 500`);
         const comments = await sql(`SELECT cm.id,cm.body,cm.created_at,us.name,us.role,l.id AS lesson_id,l.title AS lesson_title FROM comments cm JOIN users us ON us.id=cm.user_id JOIN lessons l ON l.id=cm.lesson_id WHERE NOT cm.deleted ORDER BY cm.created_at DESC,cm.id DESC LIMIT 100`);
         return send(200, { counts, students, comments });
+      }
+      if (t === 'image' && m === 'POST') {
+        const mm = String(b.data || '').match(/^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/);
+        if (!mm) return send(400, { error: 'Please choose a JPG, PNG or WebP image.' });
+        if (mm[2].length > 3300000) return send(400, { error: 'That image is too large. Please choose a smaller one.' });
+        const r = await sql(`INSERT INTO images(mime,data) VALUES($1,$2) RETURNING id`, [mm[1], mm[2]]);
+        return send(200, { url: '/api/image/' + r[0].id });
       }
       if (t === 'course' && m === 'POST') {
         const title = str(b.title, 80);
@@ -120,10 +137,19 @@ async function handler(req, res) {
         let video = str(b.video_url, 300);
         if (video && !/^https?:\/\//i.test(video)) return send(400, { error: 'Video link must start with http:// or https://' });
         video = video || null;
-        if (b.id) { await sql(`UPDATE lessons SET title=$2,body=$3,video_url=$4,prompt=$5,require_comment=$6 WHERE id=$1`, [num(String(b.id)), title, body, video, prompt || null, rc]); return send(200, { id: b.id }); }
+        const img = str(b.image_url, 300) || null;
+        if (img && !/^(\/api\/image\/\d+|https?:\/\/\S+)$/i.test(img)) return send(400, { error: 'Invalid image.' });
+        if (b.id) {
+          const lid = num(String(b.id));
+          const prev = (await sql(`SELECT image_url FROM lessons WHERE id=$1`, [lid]))[0];
+          await sql(`UPDATE lessons SET title=$2,body=$3,video_url=$4,prompt=$5,require_comment=$6,image_url=$7 WHERE id=$1`, [lid, title, body, video, prompt || null, rc, img]);
+          const pm = prev && prev.image_url && prev.image_url !== img && prev.image_url.match(/^\/api\/image\/(\d+)$/);
+          if (pm) await sql(`DELETE FROM images WHERE id=$1 AND NOT EXISTS (SELECT 1 FROM lessons WHERE image_url=$2)`, [Number(pm[1]), prev.image_url]);
+          return send(200, { id: b.id });
+        }
         const mid = num(String(b.module_id));
         if (!mid) return send(400, { error: 'Missing module.' });
-        const r = await sql(`INSERT INTO lessons(module_id,title,body,video_url,prompt,require_comment,position) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id`, [mid, title, body, video, prompt || null, rc, await pos('lessons', 'module_id', mid)]);
+        const r = await sql(`INSERT INTO lessons(module_id,title,body,video_url,image_url,prompt,require_comment,position) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`, [mid, title, body, video, img, prompt || null, rc, await pos('lessons', 'module_id', mid)]);
         return send(200, { id: r[0].id });
       }
       if (t === 'move' && m === 'POST') {
@@ -175,7 +201,7 @@ async function handler(req, res) {
     if (p[0] === 'lesson' && m === 'GET' && !p[2]) {
       const id = num(p[1]);
       const r = id && (await sql(
-        `WITH L AS (SELECT l.id,l.title,l.body,l.video_url,l.prompt,l.require_comment,mo.title AS module_title,c.id AS course_id,c.title AS course_title
+        `WITH L AS (SELECT l.id,l.title,l.body,l.video_url,l.image_url,l.prompt,l.require_comment,mo.title AS module_title,c.id AS course_id,c.title AS course_title
            FROM lessons l JOIN modules mo ON mo.id=l.module_id JOIN courses c ON c.id=mo.course_id WHERE l.id=$1)
          SELECT (SELECT row_to_json(L) FROM L) AS lesson,
           (SELECT COALESCE(json_agg(row_to_json(q) ORDER BY q.created_at,q.id),'[]'::json) FROM

@@ -30,15 +30,19 @@ const DDL = [
   `CREATE TABLE IF NOT EXISTS progress(user_id int NOT NULL REFERENCES users(id) ON DELETE CASCADE, lesson_id int NOT NULL REFERENCES lessons(id) ON DELETE CASCADE, done_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(user_id, lesson_id))`,
   `CREATE TABLE IF NOT EXISTS comments(id serial PRIMARY KEY, lesson_id int NOT NULL REFERENCES lessons(id) ON DELETE CASCADE, user_id int NOT NULL REFERENCES users(id) ON DELETE CASCADE, parent_id int REFERENCES comments(id) ON DELETE CASCADE, body text NOT NULL, deleted boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now())`,
   `CREATE INDEX IF NOT EXISTS comments_lesson ON comments(lesson_id)`,
+  `CREATE TABLE IF NOT EXISTS images(id serial PRIMARY KEY, mime text NOT NULL, data text NOT NULL, created_at timestamptz NOT NULL DEFAULT now())`,
+  `ALTER TABLE lessons ADD COLUMN IF NOT EXISTS image_url text`,
 ];
+const DB_VER = '3';
 
 let ready;
 function init() {
   if (!ready) {
     ready = (async () => {
       try {
-        const q = await sql(`SELECT v FROM meta WHERE k='seeded'`);
-        if (q[0] && q[0].v === '2') return;
+        const q = await sql(`SELECT k,v FROM meta WHERE k IN ('seeded','schema')`);
+        const m = Object.fromEntries(q.map((r) => [r.k, r.v]));
+        if (m.seeded === '2' && m.schema === DB_VER) return;
       } catch (e) { if (e && e.code === 'no_db') throw e; }
       for (const s of DDL) await sql(s);
       const r = await sql(`INSERT INTO meta(k,v) VALUES('seeded','2') ON CONFLICT (k) DO UPDATE SET v='2' WHERE meta.v<>'2' RETURNING k`);
@@ -46,6 +50,7 @@ function init() {
         try { await sql(`TRUNCATE courses, users RESTART IDENTITY CASCADE`); await require('./_seed')(sql); }
         catch (e) { await sql(`UPDATE meta SET v='0' WHERE k='seeded'`); throw e; }
       }
+      await sql(`INSERT INTO meta(k,v) VALUES('schema',$1) ON CONFLICT (k) DO UPDATE SET v=$1`, [DB_VER]);
     })().catch((e) => { ready = null; throw e; });
   }
   return ready;
