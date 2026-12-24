@@ -20,6 +20,15 @@ async function outline(cid, uid) {
   return modules;
 }
 
+const IMG = /^(\/api\/image\/\d+|https?:\/\/\S+)$/i;
+const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Remove an uploaded image once nothing refers to it any more.
+async function dropImage(url) {
+  const m = url && url.match(/^\/api\/image\/(\d+)$/);
+  if (m) await sql(`DELETE FROM images WHERE id=$1 AND NOT EXISTS (SELECT 1 FROM lessons WHERE image_url=$2) AND NOT EXISTS (SELECT 1 FROM courses WHERE image_url=$2)`, [Number(m[1]), url]);
+}
+
 const sess = new Map();
 async function authUser(tok) {
   const c = sess.get(tok);
@@ -77,6 +86,22 @@ async function handler(req, res) {
       return send(200, { token, user: ou });
     }
 
+    // Public: just enough about a course to show on a shared link before sign-in.
+    if ((p[0] === 'share' || p[0] === 'preview') && m === 'GET') {
+      const cid = num(p[1]);
+      const c = cid && (await sql(`SELECT c.id,c.title,c.description,c.emoji,c.image_url,(SELECT count(*) FROM lessons l JOIN modules mo ON mo.id=l.module_id WHERE mo.course_id=c.id)::int AS lessons FROM courses c WHERE c.id=$1`, [cid]))[0];
+      if (p[0] === 'preview') return c ? send(200, { course: c }) : send(404, { error: 'Course not found' });
+      const to = c ? `/#/c/${c.id}` : '/';
+      const base = 'https://' + String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+      const title = c ? c.title : 'Rooh Education';
+      const desc = (c && c.description) || 'Free reading and literature courses.';
+      const pic = c && c.image_url ? (c.image_url[0] === '/' ? base + c.image_url : c.image_url) : '';
+      res.statusCode = c ? 200 : 404;
+      res.setHeader('content-type', 'text/html; charset=utf-8');
+      res.setHeader('cache-control', 'no-store');
+      return res.end(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${h(title)} · Rooh Education</title><meta name="description" content="${h(desc)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Rooh Education"><meta property="og:title" content="${h(title)}"><meta property="og:description" content="${h(desc)}">${c ? `<meta property="og:url" content="${h(base)}/course/${c.id}">` : ''}${pic ? `<meta property="og:image" content="${h(pic)}"><meta name="twitter:card" content="summary_large_image">` : ''}<script>location.replace('${to}')</script></head><body style="background:#f7f5f0;font-family:Georgia,serif;text-align:center;padding:20vh 20px"><a href="${to}" style="color:#1d2147">Open ${h(title)}</a></body></html>`);
+    }
+
     if (p[0] === 'image' && m === 'GET') {
       const iid = num(p[1]);
       const im = iid && (await sql(`SELECT mime,data FROM images WHERE id=$1`, [iid]))[0];
@@ -117,8 +142,18 @@ async function handler(req, res) {
         if (!title) return send(400, { error: 'Course title is required.' });
         const description = str(b.description, 300), emoji = str(b.emoji, 8) || '📖';
         const color = /^#[0-9a-fA-F]{6}$/.test(b.color || '') ? b.color : '#4338ca';
-        if (b.id) { await sql(`UPDATE courses SET title=$2,description=$3,emoji=$4,color=$5 WHERE id=$1`, [num(String(b.id)), title, description, emoji, color]); return send(200, { id: b.id }); }
-        const r = await sql(`INSERT INTO courses(title,description,emoji,color,position) VALUES($1,$2,$3,$4,$5) RETURNING id`, [title, description, emoji, color, await pos('courses')]);
+        const img = str(b.image_url, 300) || null;
+        if (img && !IMG.test(img)) return send(400, { error: 'Invalid image.' });
+        if (b.id) {
+          const cid = num(String(b.id));
+          const prev = (await sql(`SELECT image_url FROM courses WHERE id=$1`, [cid]))[0];
+          if (!prev) return send(404, { error: 'Course not found' });
+          const next = b.image_url === undefined ? prev.image_url : img;
+          await sql(`UPDATE courses SET title=$2,description=$3,emoji=$4,color=$5,image_url=$6 WHERE id=$1`, [cid, title, description, emoji, color, next]);
+          if (prev.image_url !== next) await dropImage(prev.image_url);
+          return send(200, { id: b.id });
+        }
+        const r = await sql(`INSERT INTO courses(title,description,emoji,color,image_url,position) VALUES($1,$2,$3,$4,$5,$6) RETURNING id`, [title, description, emoji, color, img, await pos('courses')]);
         return send(200, { id: r[0].id });
       }
       if (t === 'module' && m === 'POST') {
@@ -138,13 +173,12 @@ async function handler(req, res) {
         if (video && !/^https?:\/\//i.test(video)) return send(400, { error: 'Video link must start with http:// or https://' });
         video = video || null;
         const img = str(b.image_url, 300) || null;
-        if (img && !/^(\/api\/image\/\d+|https?:\/\/\S+)$/i.test(img)) return send(400, { error: 'Invalid image.' });
+        if (img && !IMG.test(img)) return send(400, { error: 'Invalid image.' });
         if (b.id) {
           const lid = num(String(b.id));
           const prev = (await sql(`SELECT image_url FROM lessons WHERE id=$1`, [lid]))[0];
           await sql(`UPDATE lessons SET title=$2,body=$3,video_url=$4,prompt=$5,require_comment=$6,image_url=$7 WHERE id=$1`, [lid, title, body, video, prompt || null, rc, img]);
-          const pm = prev && prev.image_url && prev.image_url !== img && prev.image_url.match(/^\/api\/image\/(\d+)$/);
-          if (pm) await sql(`DELETE FROM images WHERE id=$1 AND NOT EXISTS (SELECT 1 FROM lessons WHERE image_url=$2)`, [Number(pm[1]), prev.image_url]);
+          if (prev && prev.image_url !== img) await dropImage(prev.image_url);
           return send(200, { id: b.id });
         }
         const mid = num(String(b.module_id));
@@ -183,7 +217,7 @@ async function handler(req, res) {
 
     if (p[0] === 'courses' && m === 'GET') {
       const rows = await sql(
-        `SELECT c.id,c.title,c.description,c.emoji,c.color,
+        `SELECT c.id,c.title,c.description,c.emoji,c.color,c.image_url,
           (SELECT count(*) FROM lessons l JOIN modules mo ON mo.id=l.module_id WHERE mo.course_id=c.id)::int AS total,
           (SELECT count(*) FROM progress pr JOIN lessons l ON l.id=pr.lesson_id JOIN modules mo ON mo.id=l.module_id WHERE mo.course_id=c.id AND pr.user_id=$1)::int AS done
          FROM courses c ORDER BY c.position,c.id`, [u.id]);
@@ -193,7 +227,7 @@ async function handler(req, res) {
     if (p[0] === 'course' && m === 'GET') {
       const id = num(p[1]);
       if (!id) return send(404, { error: 'Course not found' });
-      const [cr, modules] = await Promise.all([sql(`SELECT id,title,description,emoji,color FROM courses WHERE id=$1`, [id]), outline(id, u.id)]);
+      const [cr, modules] = await Promise.all([sql(`SELECT id,title,description,emoji,color,image_url FROM courses WHERE id=$1`, [id]), outline(id, u.id)]);
       if (!cr[0]) return send(404, { error: 'Course not found' });
       return send(200, { course: cr[0], modules });
     }
