@@ -140,7 +140,7 @@ async function handler(req, res) {
       if (t === 'course' && m === 'POST') {
         const title = str(b.title, 80);
         if (!title) return send(400, { error: 'Course title is required.' });
-        const description = str(b.description, 300), emoji = str(b.emoji, 8) || '📖';
+        const description = str(b.description, 300), emoji = str(b.emoji, 24) || '📖';
         const color = /^#[0-9a-fA-F]{6}$/.test(b.color || '') ? b.color : '#4338ca';
         const img = str(b.image_url, 300) || null;
         if (img && !IMG.test(img)) return send(400, { error: 'Invalid image.' });
