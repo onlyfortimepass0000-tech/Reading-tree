@@ -167,7 +167,7 @@ let rzpJs;const loadRzp=()=>rzpJs||(rzpJs=new Promise((ok,no)=>{const s=document
 function unlocked(id){for(const k in cache)delete cache[k];toast('Payment received. The course is yours!');if(location.hash==='#/c/'+id)route();else location.hash='#/c/'+id}
 async function buyCourse(id){const btn=$('#buy');try{await busy(btn,async()=>{
   const [o]=await Promise.all([api('buy/'+id,{method:'POST'}),loadRzp()]);if(o.paid)return unlocked(id);
-  const r=new Razorpay({key:o.key,order_id:o.order_id,amount:o.amount,currency:'INR',name:'Rooh Education',description:o.title,prefill:{name:o.name,contact:o.phone},theme:{color:'#1d2147'},
+  const r=new Razorpay({key:o.key,order_id:o.order_id,amount:o.amount,currency:'INR',name:'Rooh Education',description:o.title,prefill:{name:o.name,contact:o.phone},readonly:{contact:!!o.phone},remember_customer:false,theme:{color:'#1d2147'},
     handler:async p=>{toast('Confirming your payment…');try{const v=await api('buy/verify',{method:'POST',body:{order_id:p.razorpay_order_id,payment_id:p.razorpay_payment_id,signature:p.razorpay_signature}});v.paid?unlocked(id):toast('Payment is still processing. Tap "Check my payment" in a minute.')}catch(e){toast('Payment sent, but not confirmed yet. Tap "Check my payment". Do not pay again.')}}});
   r.open()})}catch(e){if(e)toast(e.message)}}
 async function checkPaid(id){toast('Checking…');try{(await api('buy/'+id+'/check',{method:'POST'})).paid?unlocked(id):toast('No completed payment found yet.')}catch(e){if(e)toast(e.message)}}
