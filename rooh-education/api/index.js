@@ -236,7 +236,8 @@ async function handler(req, res) {
       if (!id) return send(404, { error: 'Course not found' });
       const [cr, modules, owned] = await Promise.all([sql(`SELECT id,title,description,emoji,color,image_url,price FROM courses WHERE id=$1`, [id]), outline(id, u.id), pay.owns(u.id, id)]);
       if (!cr[0]) return send(404, { error: 'Course not found' });
-      return send(200, { course: { ...cr[0], owned: owned || u.role !== 'student' }, modules });
+      const open = owned || u.role !== 'student', total = modules.reduce((a, mo) => a + mo.lessons.length, 0);
+      return send(200, { course: { ...cr[0], owned: open, total }, modules: cr[0].price > 0 && !open ? [] : modules });
     }
 
     if (p[0] === 'lesson' && m === 'GET' && !p[2]) {
@@ -262,8 +263,8 @@ async function handler(req, res) {
       }
       const ids = outl.flatMap((mo) => mo.lessons.map((x) => x.id));
       const i = ids.indexOf(id);
-      // Paid course: the first lesson is a free preview, the rest needs a purchase.
-      if (r.lesson.price > 0 && !r.owned && u.role === 'student' && i > 0) return send(402, { error: 'locked', course_id: r.lesson.course_id });
+      // Paid course: nothing inside opens without a purchase.
+      if (r.lesson.price > 0 && !r.owned && u.role === 'student') return send(402, { error: 'locked', course_id: r.lesson.course_id });
       return send(200, {
         lesson: r.lesson, done: !!r.done, prev: ids[i - 1] || null, next: ids[i + 1] || null,
         comments: r.comments, outline: outl, hasCommented: r.comments.some((c) => c.uid === u.id), me: u,
@@ -277,10 +278,7 @@ async function handler(req, res) {
          FROM lessons l JOIN modules mo ON mo.id=l.module_id JOIN courses c ON c.id=mo.course_id WHERE l.id=$1`, [id]))[0];
       if (!l) return send(404, { error: 'Lesson not found' });
 
-      if (l.price > 0 && u.role === 'student' && !(await pay.owns(u.id, l.course_id))) {
-        const first = (await outline(l.course_id, u.id)).flatMap((mo) => mo.lessons)[0];
-        if (!first || first.id !== id) return send(402, { error: 'locked', course_id: l.course_id });
-      }
+      if (l.price > 0 && u.role === 'student' && !(await pay.owns(u.id, l.course_id))) return send(402, { error: 'locked', course_id: l.course_id });
 
       if (p[2] === 'comments' && m === 'POST') {
         const body = String(b.body || '').trim();
