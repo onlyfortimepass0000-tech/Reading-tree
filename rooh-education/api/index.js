@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const { sql, init, als } = require('./_db');
+const pay = require('./_pay');
 const hash = (s) => crypto.createHash('sha256').update('rooh:' + s).digest('hex');
 const tries = new Map();
 const TBL = { course: 'courses', module: 'modules', lesson: 'lessons' };
@@ -89,12 +90,12 @@ async function handler(req, res) {
     // Public: just enough about a course to show on a shared link before sign-in.
     if ((p[0] === 'share' || p[0] === 'preview') && m === 'GET') {
       const cid = num(p[1]);
-      const c = cid && (await sql(`SELECT c.id,c.title,c.description,c.emoji,c.image_url,(SELECT count(*) FROM lessons l JOIN modules mo ON mo.id=l.module_id WHERE mo.course_id=c.id)::int AS lessons FROM courses c WHERE c.id=$1`, [cid]))[0];
+      const c = cid && (await sql(`SELECT c.id,c.title,c.description,c.emoji,c.image_url,c.price,(SELECT count(*) FROM lessons l JOIN modules mo ON mo.id=l.module_id WHERE mo.course_id=c.id)::int AS lessons FROM courses c WHERE c.id=$1`, [cid]))[0];
       if (p[0] === 'preview') return c ? send(200, { course: c }) : send(404, { error: 'Course not found' });
       const to = c ? `/#/c/${c.id}` : '/';
       const base = 'https://' + String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
       const title = c ? c.title : 'Rooh Education';
-      const desc = (c && c.description) || 'Free reading and literature courses.';
+      const desc = (c && c.description) || 'Reading and literature courses.';
       const pic = c && c.image_url ? (c.image_url[0] === '/' ? base + c.image_url : c.image_url) : '';
       res.statusCode = c ? 200 : 404;
       res.setHeader('content-type', 'text/html; charset=utf-8');
@@ -128,7 +129,11 @@ async function handler(req, res) {
         const counts = (await sql(`SELECT (SELECT count(*) FROM users WHERE role='student' AND phone NOT LIKE 'seed-%')::int AS students,(SELECT count(*) FROM courses)::int AS courses,(SELECT count(*) FROM lessons)::int AS lessons,(SELECT count(*) FROM comments WHERE NOT deleted)::int AS comments,(SELECT count(*) FROM progress)::int AS completions`))[0];
         const students = await sql(`SELECT us.id,us.name,us.phone,us.created_at,(SELECT count(*) FROM progress pr WHERE pr.user_id=us.id)::int AS done,(SELECT count(*) FROM comments cm WHERE cm.user_id=us.id AND NOT cm.deleted)::int AS comments FROM users us WHERE us.role='student' AND us.phone NOT LIKE 'seed-%' ORDER BY us.created_at DESC LIMIT 500`);
         const comments = await sql(`SELECT cm.id,cm.body,cm.created_at,us.name,us.role,l.id AS lesson_id,l.title AS lesson_title FROM comments cm JOIN users us ON us.id=cm.user_id JOIN lessons l ON l.id=cm.lesson_id WHERE NOT cm.deleted ORDER BY cm.created_at DESC,cm.id DESC LIMIT 100`);
-        return send(200, { counts, students, comments });
+        const payments = await sql(`SELECT id,buyer_name,buyer_phone,course_title,amount,payment_id,live,paid_at FROM purchases WHERE status='paid' ORDER BY paid_at DESC LIMIT 200`);
+        return send(200, { counts, students, comments, payments });
+      }
+      if (t === 'razorpay' && m === 'GET') {
+        return send(200, await pay.status());
       }
       if (t === 'image' && m === 'POST') {
         const mm = String(b.data || '').match(/^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/);
@@ -144,16 +149,18 @@ async function handler(req, res) {
         const color = /^#[0-9a-fA-F]{6}$/.test(b.color || '') ? b.color : '#4338ca';
         const img = str(b.image_url, 300) || null;
         if (img && !IMG.test(img)) return send(400, { error: 'Invalid image.' });
+        const price = b.price === undefined ? null : Number(b.price || 0);
+        if (price !== null && (!Number.isInteger(price) || price < 0 || price > 500000)) return send(400, { error: 'Price must be a whole number of rupees, up to 5,00,000.' });
         if (b.id) {
           const cid = num(String(b.id));
           const prev = (await sql(`SELECT image_url FROM courses WHERE id=$1`, [cid]))[0];
           if (!prev) return send(404, { error: 'Course not found' });
           const next = b.image_url === undefined ? prev.image_url : img;
-          await sql(`UPDATE courses SET title=$2,description=$3,emoji=$4,color=$5,image_url=$6 WHERE id=$1`, [cid, title, description, emoji, color, next]);
+          await sql(`UPDATE courses SET title=$2,description=$3,emoji=$4,color=$5,image_url=$6,price=COALESCE($7::int,price) WHERE id=$1`, [cid, title, description, emoji, color, next, price]);
           if (prev.image_url !== next) await dropImage(prev.image_url);
           return send(200, { id: b.id });
         }
-        const r = await sql(`INSERT INTO courses(title,description,emoji,color,image_url,position) VALUES($1,$2,$3,$4,$5,$6) RETURNING id`, [title, description, emoji, color, img, await pos('courses')]);
+        const r = await sql(`INSERT INTO courses(title,description,emoji,color,image_url,price,position) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id`, [title, description, emoji, color, img, price || 0, await pos('courses')]);
         return send(200, { id: r[0].id });
       }
       if (t === 'module' && m === 'POST') {
@@ -217,34 +224,35 @@ async function handler(req, res) {
 
     if (p[0] === 'courses' && m === 'GET') {
       const rows = await sql(
-        `SELECT c.id,c.title,c.description,c.emoji,c.color,c.image_url,
+        `SELECT c.id,c.title,c.description,c.emoji,c.color,c.image_url,c.price,EXISTS(SELECT 1 FROM purchases pu WHERE pu.course_id=c.id AND pu.user_id=$1 AND pu.status='paid' AND pu.live=$2) AS owned,
           (SELECT count(*) FROM lessons l JOIN modules mo ON mo.id=l.module_id WHERE mo.course_id=c.id)::int AS total,
           (SELECT count(*) FROM progress pr JOIN lessons l ON l.id=pr.lesson_id JOIN modules mo ON mo.id=l.module_id WHERE mo.course_id=c.id AND pr.user_id=$1)::int AS done
-         FROM courses c ORDER BY c.position,c.id`, [u.id]);
-      return send(200, { courses: rows });
+         FROM courses c ORDER BY c.position,c.id`, [u.id, pay.isLive()]);
+      return send(200, { courses: rows.map((c) => ({ ...c, owned: c.owned || u.role !== 'student' })) });
     }
 
     if (p[0] === 'course' && m === 'GET') {
       const id = num(p[1]);
       if (!id) return send(404, { error: 'Course not found' });
-      const [cr, modules] = await Promise.all([sql(`SELECT id,title,description,emoji,color,image_url FROM courses WHERE id=$1`, [id]), outline(id, u.id)]);
+      const [cr, modules, owned] = await Promise.all([sql(`SELECT id,title,description,emoji,color,image_url,price FROM courses WHERE id=$1`, [id]), outline(id, u.id), pay.owns(u.id, id)]);
       if (!cr[0]) return send(404, { error: 'Course not found' });
-      return send(200, { course: cr[0], modules });
+      return send(200, { course: { ...cr[0], owned: owned || u.role !== 'student' }, modules });
     }
 
     if (p[0] === 'lesson' && m === 'GET' && !p[2]) {
       const id = num(p[1]);
       const r = id && (await sql(
-        `WITH L AS (SELECT l.id,l.title,l.body,l.video_url,l.image_url,l.prompt,l.require_comment,mo.title AS module_title,c.id AS course_id,c.title AS course_title
+        `WITH L AS (SELECT l.id,l.title,l.body,l.video_url,l.image_url,l.prompt,l.require_comment,mo.title AS module_title,c.id AS course_id,c.title AS course_title,c.price
            FROM lessons l JOIN modules mo ON mo.id=l.module_id JOIN courses c ON c.id=mo.course_id WHERE l.id=$1)
          SELECT (SELECT row_to_json(L) FROM L) AS lesson,
+          EXISTS(SELECT 1 FROM purchases pu WHERE pu.course_id=(SELECT course_id FROM L) AND pu.user_id=$2 AND pu.status='paid' AND pu.live=$3) AS owned,
           (SELECT COALESCE(json_agg(row_to_json(q) ORDER BY q.created_at,q.id),'[]'::json) FROM
             (SELECT cm.id,cm.parent_id,cm.body,cm.created_at,us.id AS uid,us.name,us.role FROM comments cm JOIN users us ON us.id=cm.user_id WHERE cm.lesson_id=$1 AND NOT cm.deleted) q) AS comments,
           EXISTS(SELECT 1 FROM progress WHERE user_id=$2 AND lesson_id=$1) AS done,
           (SELECT COALESCE(json_agg(json_build_object('mid',mo.id,'mtitle',mo.title,'lid',l2.id,'ltitle',l2.title,'done',(pr.user_id IS NOT NULL),
              'comments',(SELECT count(*) FROM comments x WHERE x.lesson_id=l2.id AND NOT x.deleted)) ORDER BY mo.position,mo.id,l2.position,l2.id),'[]'::json)
            FROM modules mo LEFT JOIN lessons l2 ON l2.module_id=mo.id LEFT JOIN progress pr ON pr.lesson_id=l2.id AND pr.user_id=$2
-           WHERE mo.course_id=(SELECT course_id FROM L)) AS orows`, [id, u.id]))[0];
+           WHERE mo.course_id=(SELECT course_id FROM L)) AS orows`, [id, u.id, pay.isLive()]))[0];
       if (!r || !r.lesson) return send(404, { error: 'Lesson not found' });
       const outl = [];
       for (const x of r.orows) {
@@ -254,6 +262,8 @@ async function handler(req, res) {
       }
       const ids = outl.flatMap((mo) => mo.lessons.map((x) => x.id));
       const i = ids.indexOf(id);
+      // Paid course: the first lesson is a free preview, the rest needs a purchase.
+      if (r.lesson.price > 0 && !r.owned && u.role === 'student' && i > 0) return send(402, { error: 'locked', course_id: r.lesson.course_id });
       return send(200, {
         lesson: r.lesson, done: !!r.done, prev: ids[i - 1] || null, next: ids[i + 1] || null,
         comments: r.comments, outline: outl, hasCommented: r.comments.some((c) => c.uid === u.id), me: u,
@@ -263,9 +273,14 @@ async function handler(req, res) {
     if (p[0] === 'lesson') {
       const id = num(p[1]);
       const l = id && (await sql(
-        `SELECT l.id,l.title,l.body,l.video_url,l.prompt,l.require_comment,mo.title AS module_title,c.id AS course_id,c.title AS course_title
+        `SELECT l.id,l.title,l.body,l.video_url,l.require_comment,c.id AS course_id,c.price
          FROM lessons l JOIN modules mo ON mo.id=l.module_id JOIN courses c ON c.id=mo.course_id WHERE l.id=$1`, [id]))[0];
       if (!l) return send(404, { error: 'Lesson not found' });
+
+      if (l.price > 0 && u.role === 'student' && !(await pay.owns(u.id, l.course_id))) {
+        const first = (await outline(l.course_id, u.id)).flatMap((mo) => mo.lessons)[0];
+        if (!first || first.id !== id) return send(402, { error: 'locked', course_id: l.course_id });
+      }
 
       if (p[2] === 'comments' && m === 'POST') {
         const body = String(b.body || '').trim();
@@ -293,22 +308,14 @@ async function handler(req, res) {
         await sql(`INSERT INTO progress(user_id,lesson_id) VALUES($1,$2) ON CONFLICT DO NOTHING`, [u.id, id]);
         return send(200, { ok: true });
       }
+    }
 
-      if (m === 'GET' && !p[2]) {
-        const [comments, outl, doneRows] = await Promise.all([
-          sql(`SELECT cm.id,cm.parent_id,cm.body,cm.created_at,us.id AS uid,us.name,us.role
-               FROM comments cm JOIN users us ON us.id=cm.user_id
-               WHERE cm.lesson_id=$1 AND NOT cm.deleted ORDER BY cm.created_at,cm.id`, [id]),
-          outline(l.course_id, u.id),
-          sql(`SELECT 1 FROM progress WHERE user_id=$1 AND lesson_id=$2`, [u.id, id]),
-        ]);
-        const ids = outl.flatMap((mo) => mo.lessons.map((x) => x.id));
-        const i = ids.indexOf(id);
-        return send(200, {
-          lesson: l, done: doneRows.length > 0, prev: ids[i - 1] || null, next: ids[i + 1] || null,
-          comments, outline: outl, hasCommented: comments.some((c) => c.uid === u.id), me: u,
-        });
-      }
+    if (p[0] === 'buy' && m === 'POST') {
+      if (p[1] === 'verify') return send(...(await pay.verify(u, b)));
+      const cid = num(p[1]);
+      if (!cid) return send(404, { error: 'Course not found' });
+      if (p[2] === 'check') return send(200, { paid: (await pay.owns(u.id, cid)) || (pay.configured() && (await pay.recover(u.id, cid)).paid) });
+      return send(...(await pay.buy(u, cid)));
     }
 
     if (p[0] === 'comment' && m === 'DELETE') {
@@ -324,6 +331,7 @@ async function handler(req, res) {
   } catch (e) {
     if (e && e.code === 'no_db') return send(503, { error: 'no_db' });
     console.error(e);
+    if (e && e.code === 'razorpay') return send(502, { error: 'Razorpay is not responding. Please try again in a minute.' });
     return send(500, { error: 'Something went wrong. Please try again.' });
   }
 };

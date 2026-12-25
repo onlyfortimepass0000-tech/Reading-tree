@@ -33,8 +33,12 @@ const DDL = [
   `CREATE TABLE IF NOT EXISTS images(id serial PRIMARY KEY, mime text NOT NULL, data text NOT NULL, created_at timestamptz NOT NULL DEFAULT now())`,
   `ALTER TABLE lessons ADD COLUMN IF NOT EXISTS image_url text`,
   `ALTER TABLE courses ADD COLUMN IF NOT EXISTS image_url text`,
+  `ALTER TABLE courses ADD COLUMN IF NOT EXISTS price int NOT NULL DEFAULT 0`,
+  // Payment records outlive the learner and course they refer to.
+  `CREATE TABLE IF NOT EXISTS purchases(id serial PRIMARY KEY, user_id int REFERENCES users(id) ON DELETE SET NULL, course_id int REFERENCES courses(id) ON DELETE SET NULL, buyer_name text NOT NULL, buyer_phone text NOT NULL, course_title text NOT NULL, amount int NOT NULL, order_id text UNIQUE NOT NULL, payment_id text, status text NOT NULL DEFAULT 'created', live boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now(), paid_at timestamptz)`,
+  `CREATE INDEX IF NOT EXISTS purchases_user ON purchases(user_id, course_id)`,
 ];
-const DB_VER = '4';
+const DB_VER = '5';
 
 let ready;
 function init() {
