@@ -132,6 +132,7 @@ async function handler(req, res) {
         const payments = await sql(`SELECT id,buyer_name,buyer_phone,course_title,amount,payment_id,live,paid_at FROM purchases WHERE status='paid' ORDER BY paid_at DESC LIMIT 200`);
         return send(200, { counts, students, comments, payments });
       }
+      if (t === 'attempts' && m === 'GET') return send(200, { attempts: await pay.attempts() });
       if (t === 'razorpay' && m === 'GET') {
         return send(200, await pay.status());
       }

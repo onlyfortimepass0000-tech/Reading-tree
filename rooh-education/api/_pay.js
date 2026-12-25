@@ -79,4 +79,16 @@ async function status() {
   catch (e) { return { configured: true, live: isLive(), ok: false, code: e.status || 0 }; }
 }
 
-module.exports = { owns, recover, buy, verify, status, isLive, configured };
+// Unfinished orders with Razorpay's own reason for each failed try (read only).
+async function attempts() {
+  if (!configured()) return [];
+  const rows = await sql(`SELECT order_id,buyer_name,buyer_phone,course_title,amount,created_at FROM purchases WHERE status='created' AND live=$1 ORDER BY id DESC LIMIT 10`, [isLive()]);
+  return Promise.all(rows.map(async (r) => {
+    try {
+      const l = (await rzp('GET', `orders/${r.order_id}/payments`)).items || [];
+      return { ...r, tries: l.map((x) => ({ status: x.status, method: x.method, reason: x.error_description, code: x.error_reason, source: x.error_source, step: x.error_step, at: x.created_at })) };
+    } catch (e) { return { ...r, tries: null }; }
+  }));
+}
+
+module.exports = { attempts, owns, recover, buy, verify, status, isLive, configured };
