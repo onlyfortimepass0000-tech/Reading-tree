@@ -39,7 +39,7 @@ main.wrap{flex:1;padding-top:36px;padding-bottom:80px}
 dialog.shr{border:1px solid var(--line);border-radius:16px;padding:26px;width:min(460px,calc(100vw - 32px));margin:auto;background:var(--sf);color:var(--ink)}dialog.shr::backdrop{background:rgba(23,24,31,.45)}dialog.shr h2{font-size:24px;margin:6px 0 6px}dialog.shr input{width:100%;padding:12px 14px;border:1px solid var(--line2);border-radius:10px;font:15px var(--sans);background:var(--bg);color:var(--ink);margin:16px 0 14px}
 .emb{display:flex;align-items:center;gap:12px;min-height:46px;padding:4px 14px;border:1px solid var(--line2);border-radius:10px;background:#fff;font-size:14px;color:var(--ink2)}.emb:hover{background:var(--tint)}.emb span{font-size:26px;line-height:1}
 .emg{max-height:300px;overflow-y:auto;margin:0 -4px 16px}.emg h4{font:600 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:12px 4px 4px}.emg div{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}.emg button{height:44px;border:0;background:none;border-radius:8px;font-size:25px;line-height:1;padding:0}.emg button:hover,.emg button:focus-visible{background:var(--tint)}
-.price{font:500 34px/1.1 var(--serif)}.ptag{align-self:flex-start;font-size:13px;font-weight:600;color:var(--pri);background:var(--tint);border-radius:99px;padding:3px 12px}.wall{max-width:560px;margin:0 auto;overflow:hidden;text-align:center}.wall>img{display:block;width:100%;height:260px;object-fit:cover}.wem{height:170px;display:grid;place-items:center;font-size:64px}.wb{padding:30px 26px 32px;display:flex;flex-direction:column;align-items:center;gap:10px}.wb h1{font-size:clamp(28px,5vw,38px)}.wb .price{margin-top:12px}.wb .btn{width:100%;max-width:340px;margin-top:8px}.pmode{padding:14px 18px;margin-bottom:16px;font-size:14px}
+.price{font:500 34px/1.1 var(--serif)}.ptag{align-self:flex-start;font-size:13px;font-weight:600;color:var(--pri);background:var(--tint);border-radius:99px;padding:3px 12px}.wall{max-width:560px;margin:0 auto;overflow:hidden;text-align:center}.wall>img{display:block;width:100%;height:260px;object-fit:cover}.okp{width:76px;height:76px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin-bottom:8px}.wem{height:170px;display:grid;place-items:center;font-size:64px}.wb{padding:30px 26px 32px;display:flex;flex-direction:column;align-items:center;gap:10px}.wb h1{font-size:clamp(28px,5vw,38px)}.wb .price{margin-top:12px}.wb .btn{width:100%;max-width:340px;margin-top:8px}.pmode{padding:14px 18px;margin-bottom:16px;font-size:14px}
 .inv{max-width:460px;margin-top:4px}.inv img{display:block;width:100%;height:220px;object-fit:cover;border-radius:14px;margin-bottom:20px}
 .cov{height:176px;padding:18px;display:flex;flex-direction:column;justify-content:space-between}
 .cov .em{font-size:38px;line-height:1}
@@ -164,13 +164,23 @@ function courseView({course:c,modules}){
   ${modules.map((m,i)=>`<div class="mlabel">Module ${i+1} · ${esc(m.title)}</div><div class="card list">${m.lessons.map(l=>{n++;return`<a class="lrow" href="#/l/${l.id}"><span class="ck ${l.done?'on':''}">${l.done?TICK:n}</span><span class="t">${esc(l.title)}</span><span class="c2">${l.comments} comments</span></a>`}).join('')||'<div class="rowl sm">No lessons yet.</div>'}</div>`).join('')}`}
 const rs=n=>'₹'+Number(n).toLocaleString('en-IN');
 let rzpJs;const loadRzp=()=>rzpJs||(rzpJs=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=ok;s.onerror=()=>{rzpJs=null;s.remove();no(new Error('Could not open Razorpay. Check your internet and try again.'))};document.head.append(s)}));
-function unlocked(id){for(const k in cache)delete cache[k];toast('Payment received. The course is yours!');if(location.hash==='#/c/'+id)route();else location.hash='#/c/'+id}
+let watch=0;
+function paidView(id,amount,title){watch++;for(const k in cache)delete cache[k];clearInterval(timer);view++;
+  app.innerHTML=`<div class="card wall" role="status"><div class="wb"><span class="okp"><svg viewBox="0 0 16 16" width="34" height="34"><path d="M3.2 8.6l3.1 3L12.8 5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h1>Payment successful</h1><p class="lead">${amount?rs(amount/100)+' received. ':''}${title?esc(title)+' is':'The course is'} now yours.</p><button class="btn" id="enter">Enter course</button></div></div>`;
+  $('#enter').onclick=()=>{location.hash==='#/c/'+id?route():location.hash='#/c/'+id};scrollTo(0,0)}
+const paidCheck=async id=>(await api('buy/'+id+'/check',{method:'POST'})).paid;
+// Keep asking the server until the payment lands, even if Razorpay never reports back to this tab.
+async function watchPay(id,o,r){const me2=++watch,end=Date.now()+600000;let busyNow=false;
+  const tick=async()=>{if(me2!==watch||busyNow||document.hidden)return;busyNow=true;try{if(await paidCheck(id)&&me2===watch){try{r.close()}catch(e){}paidView(id,o.amount,o.title)}}catch(e){}busyNow=false};
+  const vis=()=>{if(!document.hidden)tick()};document.addEventListener('visibilitychange',vis);
+  while(me2===watch&&Date.now()<end&&location.hash==='#/c/'+id){await new Promise(x=>setTimeout(x,5000));await tick()}
+  document.removeEventListener('visibilitychange',vis)}
 async function buyCourse(id){const btn=$('#buy');try{await busy(btn,async()=>{
-  const [o]=await Promise.all([api('buy/'+id,{method:'POST'}),loadRzp()]);if(o.paid)return unlocked(id);
+  const [o]=await Promise.all([api('buy/'+id,{method:'POST'}),loadRzp()]);if(o.paid)return paidView(id);
   const r=new Razorpay({key:o.key,order_id:o.order_id,amount:o.amount,currency:'INR',name:'Rooh Education',description:o.title,prefill:{name:o.name,contact:o.phone},readonly:{contact:!!o.phone},remember_customer:false,theme:{color:'#1d2147'},
-    handler:async p=>{toast('Confirming your payment…');try{const v=await api('buy/verify',{method:'POST',body:{order_id:p.razorpay_order_id,payment_id:p.razorpay_payment_id,signature:p.razorpay_signature}});v.paid?unlocked(id):toast('Payment is still processing. Tap "Check my payment" in a minute.')}catch(e){toast('Payment sent, but not confirmed yet. Tap "Check my payment". Do not pay again.')}}});
-  r.open()})}catch(e){if(e)toast(e.message)}}
-async function checkPaid(id){toast('Checking…');try{(await api('buy/'+id+'/check',{method:'POST'})).paid?unlocked(id):toast('No completed payment found yet.')}catch(e){if(e)toast(e.message)}}
+    handler:async p=>{toast('Confirming your payment…');try{const v=await api('buy/verify',{method:'POST',body:{order_id:p.razorpay_order_id,payment_id:p.razorpay_payment_id,signature:p.razorpay_signature}});if(v.paid)paidView(id,o.amount,o.title);else toast('Payment is processing. This page updates by itself.')}catch(e){toast('Confirming your payment. This page updates by itself, so please do not pay again.')}}});
+  r.open();watchPay(id,o,r)})}catch(e){if(e)toast(e.message)}}
+async function checkPaid(id){toast('Checking…');try{await paidCheck(id)?paidView(id):toast('No completed payment found yet.')}catch(e){if(e)toast(e.message)}}
 function inl(s){let h=esc(s);
   h=h.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
   return h.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\+\+(.+?)\+\+/g,'<u>$1</u>').replace(/\*(?!\s)(.+?)\*/g,'<i>$1</i>').replace(/(^|[\s(>])_(?!\s)(.+?)_(?=[\s.,;:!?)<]|$)/g,'$1<i>$2</i>')}
