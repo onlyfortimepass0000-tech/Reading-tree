@@ -223,6 +223,14 @@ async function handler(req, res) {
       return send(404, { error: 'Not found' });
     }
 
+    if (p[0] === 'purchases' && m === 'GET') {
+      const rows = await sql(
+        `SELECT pu.id,pu.course_id,COALESCE(c.title,pu.course_title) AS title,c.emoji,c.image_url,pu.amount,pu.payment_id,pu.paid_at
+         FROM purchases pu LEFT JOIN courses c ON c.id=pu.course_id
+         WHERE pu.user_id=$1 AND pu.status='paid' AND pu.live=$2 ORDER BY pu.paid_at DESC`, [u.id, pay.isLive()]);
+      return send(200, { purchases: rows });
+    }
+
     if (p[0] === 'courses' && m === 'GET') {
       const rows = await sql(
         `SELECT c.id,c.title,c.description,c.emoji,c.color,c.image_url,c.price,EXISTS(SELECT 1 FROM purchases pu WHERE pu.course_id=c.id AND pu.user_id=$1 AND pu.status='paid' AND pu.live=$2) AS owned,
