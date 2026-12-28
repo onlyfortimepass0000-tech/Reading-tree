@@ -20,7 +20,8 @@ async function rzp(method, path, body) {
   return j;
 }
 
-const owns = async (uid, cid) => (await sql(`SELECT 1 FROM purchases WHERE user_id=$1 AND course_id=$2 AND status='paid' AND live=$3 LIMIT 1`, [uid, cid, isLive()])).length > 0;
+const KIND = { course: { table: 'courses', col: 'course_id', p: 'c' }, ebook: { table: 'ebooks', col: 'ebook_id', p: 'e' } };
+const owns = async (uid, id, kind = 'course') => (await sql(`SELECT 1 FROM purchases WHERE user_id=$1 AND ${KIND[kind].col}=$2 AND status='paid' AND live=$3 LIMIT 1`, [uid, id, isLive()])).length > 0;
 
 function validSignature(order, payment, sig) {
   const want = crypto.createHmac('sha256', keys().secret).update(order + '|' + payment).digest('hex');
@@ -42,24 +43,25 @@ async function settle(row) {
 }
 
 // Finish any payment the browser never reported back (tab closed, network drop).
-async function recover(uid, cid) {
-  const rows = await sql(`SELECT order_id,amount FROM purchases WHERE user_id=$1 AND course_id=$2 AND status='created' AND live=$3 ORDER BY id DESC LIMIT 5`, [uid, cid, isLive()]);
+async function recover(uid, cid, kind = 'course') {
+  const rows = await sql(`SELECT order_id,amount FROM purchases WHERE user_id=$1 AND ${KIND[kind].col}=$2 AND status='created' AND live=$3 ORDER BY id DESC LIMIT 5`, [uid, cid, isLive()]);
   for (const r of rows) if (await settle(r)) return { paid: true, rows };
   return { paid: false, rows };
 }
 
-async function buy(u, cid) {
-  const c = (await sql(`SELECT id,title,price FROM courses WHERE id=$1`, [cid]))[0];
-  if (!c) return [404, { error: 'Course not found' }];
-  if (!c.price || (await owns(u.id, cid))) return [200, { paid: true }];
+async function buy(u, cid, kind = 'course') {
+  const k = KIND[kind];
+  const c = (await sql(`SELECT id,title,price${kind === 'ebook' ? ',pages' : ''} FROM ${k.table} WHERE id=$1`, [cid]))[0];
+  if (!c || c.pages === 0) return [404, { error: kind === 'ebook' ? 'Ebook not found' : 'Course not found' }];
+  if (!c.price || (await owns(u.id, cid, kind))) return [200, { paid: true }];
   if (!configured()) return [503, { error: 'Payments are not set up yet.' }];
-  const rec = await recover(u.id, cid);
+  const rec = await recover(u.id, cid, kind);
   if (rec.paid) return [200, { paid: true }];
   const amount = c.price * 100;
   let order = (rec.rows.find((r) => r.amount === amount) || {}).order_id;
   if (!order) {
-    order = (await rzp('POST', 'orders', { amount, currency: 'INR', payment_capture: 1, receipt: `c${cid}-u${u.id}-${Date.now()}`.slice(0, 40), notes: { course: c.title, user_id: String(u.id) } })).id;
-    await sql(`INSERT INTO purchases(user_id,course_id,buyer_name,buyer_phone,course_title,amount,order_id,live) SELECT $1,$2,name,phone,$3,$4,$5,$6 FROM users WHERE id=$1`, [u.id, cid, c.title, amount, order, isLive()]);
+    order = (await rzp('POST', 'orders', { amount, currency: 'INR', payment_capture: 1, receipt: `${k.p}${cid}-u${u.id}-${Date.now()}`.slice(0, 40), notes: { course: c.title, user_id: String(u.id) } })).id;
+    await sql(`INSERT INTO purchases(user_id,${k.col},buyer_name,buyer_phone,course_title,amount,order_id,live) SELECT $1,$2,name,phone,$3,$4,$5,$6 FROM users WHERE id=$1`, [u.id, cid, c.title, amount, order, isLive()]);
   }
   const phone = (await sql(`SELECT phone FROM users WHERE id=$1`, [u.id]))[0].phone;
   return [200, { key: keys().id, order_id: order, amount, title: c.title, name: u.name, phone: /^\d{10}$/.test(phone) ? '+91' + phone : '' }];

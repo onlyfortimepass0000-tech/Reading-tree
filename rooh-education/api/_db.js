@@ -37,8 +37,12 @@ const DDL = [
   // Payment records outlive the learner and course they refer to.
   `CREATE TABLE IF NOT EXISTS purchases(id serial PRIMARY KEY, user_id int REFERENCES users(id) ON DELETE SET NULL, course_id int REFERENCES courses(id) ON DELETE SET NULL, buyer_name text NOT NULL, buyer_phone text NOT NULL, course_title text NOT NULL, amount int NOT NULL, order_id text UNIQUE NOT NULL, payment_id text, status text NOT NULL DEFAULT 'created', live boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now(), paid_at timestamptz)`,
   `CREATE INDEX IF NOT EXISTS purchases_user ON purchases(user_id, course_id)`,
+  `CREATE TABLE IF NOT EXISTS ebooks(id serial PRIMARY KEY, title text NOT NULL, description text NOT NULL DEFAULT '', image_url text, price int NOT NULL, pages int NOT NULL DEFAULT 0, created_at timestamptz NOT NULL DEFAULT now())`,
+  `CREATE TABLE IF NOT EXISTS ebook_pages(ebook_id int NOT NULL REFERENCES ebooks(id) ON DELETE CASCADE, n int NOT NULL, data text NOT NULL, PRIMARY KEY(ebook_id, n))`,
+  `CREATE TABLE IF NOT EXISTS ebook_devices(ebook_id int NOT NULL REFERENCES ebooks(id) ON DELETE CASCADE, user_id int NOT NULL REFERENCES users(id) ON DELETE CASCADE, device text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(ebook_id, user_id, device))`,
+  `ALTER TABLE purchases ADD COLUMN IF NOT EXISTS ebook_id int REFERENCES ebooks(id) ON DELETE SET NULL`,
 ];
-const DB_VER = '5';
+const DB_VER = '6';
 
 let ready;
 function init() {

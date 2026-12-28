@@ -1,1 +1,1 @@
-{"name":"rooh-education","private":true,"version":"1.0.0","dependencies":{"@neondatabase/serverless":"^1.0.0"}}
+{"name":"rooh-education","private":true,"version":"1.0.0","dependencies":{"@neondatabase/serverless":"^1.0.0","jpeg-js":"^0.4.4"}}
