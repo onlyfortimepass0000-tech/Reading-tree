@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { sql, init, als } = require('./_db');
 const pay = require('./_pay');
+const ebook = require('./_ebook');
 const hash = (s) => crypto.createHash('sha256').update('rooh:' + s).digest('hex');
 const tries = new Map();
 const TBL = { course: 'courses', module: 'modules', lesson: 'lessons' };
@@ -27,7 +28,7 @@ const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<'
 // Remove an uploaded image once nothing refers to it any more.
 async function dropImage(url) {
   const m = url && url.match(/^\/api\/image\/(\d+)$/);
-  if (m) await sql(`DELETE FROM images WHERE id=$1 AND NOT EXISTS (SELECT 1 FROM lessons WHERE image_url=$2) AND NOT EXISTS (SELECT 1 FROM courses WHERE image_url=$2)`, [Number(m[1]), url]);
+  if (m) await sql(`DELETE FROM images WHERE id=$1 AND NOT EXISTS (SELECT 1 FROM lessons WHERE image_url=$2) AND NOT EXISTS (SELECT 1 FROM courses WHERE image_url=$2) AND NOT EXISTS (SELECT 1 FROM ebooks WHERE image_url=$2)`, [Number(m[1]), url]);
 }
 
 const sess = new Map();
@@ -124,6 +125,8 @@ async function handler(req, res) {
       const t = p[1];
       const str = (v, n) => String(v ?? '').trim().slice(0, n);
       const pos = async (tbl, col, pid) => (await sql(`SELECT COALESCE(MAX(position),-1)+1 AS n FROM ${tbl}` + (col ? ` WHERE ${col}=$1` : ''), col ? [pid] : []))[0].n;
+
+      if (t === 'ebooks' || t === 'ebook') return await ebook.owner(send, p, m, b, dropImage);
 
       if (t === 'overview' && m === 'GET') {
         const counts = (await sql(`SELECT (SELECT count(*) FROM users WHERE role='student' AND phone NOT LIKE 'seed-%')::int AS students,(SELECT count(*) FROM courses)::int AS courses,(SELECT count(*) FROM lessons)::int AS lessons,(SELECT count(*) FROM comments WHERE NOT deleted)::int AS comments,(SELECT count(*) FROM progress)::int AS completions`))[0];
@@ -225,11 +228,13 @@ async function handler(req, res) {
 
     if (p[0] === 'purchases' && m === 'GET') {
       const rows = await sql(
-        `SELECT pu.id,pu.course_id,COALESCE(c.title,pu.course_title) AS title,c.emoji,c.image_url,pu.amount,pu.payment_id,pu.paid_at
-         FROM purchases pu LEFT JOIN courses c ON c.id=pu.course_id
+        `SELECT pu.id,pu.course_id,pu.ebook_id,COALESCE(c.title,e.title,pu.course_title) AS title,c.emoji,COALESCE(c.image_url,e.image_url) AS image_url,pu.amount,pu.payment_id,pu.paid_at
+         FROM purchases pu LEFT JOIN courses c ON c.id=pu.course_id LEFT JOIN ebooks e ON e.id=pu.ebook_id
          WHERE pu.user_id=$1 AND pu.status='paid' AND pu.live=$2 ORDER BY pu.paid_at DESC`, [u.id, pay.isLive()]);
       return send(200, { purchases: rows });
     }
+
+    if (p[0] === 'ebooks' || p[0] === 'ebook') return await ebook.learner(req, res, send, u, p, m);
 
     if (p[0] === 'courses' && m === 'GET') {
       const rows = await sql(
@@ -319,6 +324,12 @@ async function handler(req, res) {
 
     if (p[0] === 'buy' && m === 'POST') {
       if (p[1] === 'verify') return send(...(await pay.verify(u, b)));
+      if (p[1] === 'ebook') {
+        const eid = num(p[2]);
+        if (!eid) return send(404, { error: 'Ebook not found' });
+        if (p[3] === 'check') return send(200, { paid: (await pay.owns(u.id, eid, 'ebook')) || (pay.configured() && (await pay.recover(u.id, eid, 'ebook')).paid) });
+        return send(...(await pay.buy(u, eid, 'ebook')));
+      }
       const cid = num(p[1]);
       if (!cid) return send(404, { error: 'Course not found' });
       if (p[2] === 'check') return send(200, { paid: (await pay.owns(u.id, cid)) || (pay.configured() && (await pay.recover(u.id, cid)).paid) });
