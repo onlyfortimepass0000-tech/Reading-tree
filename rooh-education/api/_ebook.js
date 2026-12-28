@@ -74,11 +74,12 @@ async function learner(req, res, send, u, p, m) {
     const row = n && (await sql(`SELECT data FROM ebook_pages WHERE ebook_id=$1 AND n=$2`, [id, n]))[0];
     if (!row) return send(404, { error: 'Page not found' });
     const phone = (await sql(`SELECT phone FROM users WHERE id=$1`, [u.id]))[0].phone;
-    const text = staff ? 'OWNER COPY' : `${u.name.toUpperCase().replace(/[^A-Z0-9 ]/g, '').trim().slice(0, 24)} ${phone}`.trim();
+    const text = `${u.name.toUpperCase().replace(/[^A-Z0-9 ]/g, '').trim().slice(0, 24)} ${phone}`.trim();
     res.statusCode = 200;
     res.setHeader('content-type', 'image/jpeg');
     res.setHeader('cache-control', 'private, no-store');
-    return res.end(stamp(Buffer.from(row.data, 'base64'), text));
+    const page = Buffer.from(row.data, 'base64');
+    return res.end(staff ? page : stamp(page, text));
   }
   return send(404, { error: 'Not found' });
 }
