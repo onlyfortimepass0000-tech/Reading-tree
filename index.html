@@ -118,7 +118,12 @@ draw();
 let online=false,busy=false;
 const bar=document.getElementById('sync');
 const note=(h,bad)=>{bar.innerHTML=h?`<div class="c ${bad?'w':''}" style="margin-top:12px">${h}</div>`:''};
-const req=(method,body)=>fetch('/api/data',{method,headers:{'content-type':'application/json','x-phone':localStorage.rtphone||''},body:body&&JSON.stringify(body)});
+// A random id that stays on this device, made without asking anything.
+if(!localStorage.rtdev)localStorage.rtdev=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
+// Link previews and screenshot tools must not take one of the device places.
+const robot=()=>navigator.webdriver||/bot|headless|screenshot|preview/i.test(navigator.userAgent);
+const apart=()=>{online=false;note('Saved only on this device. It is not one of the connected devices.',1)};
+const req=(method,body)=>fetch('/api/data',{method,headers:{'content-type':'application/json','x-device':localStorage.rtdev},body:body&&JSON.stringify(body)});
 // Something a person has entered, not just the starting book list.
 const used=d=>!!(d&&(d.f.length||(d.sub||[]).length||d.l.length));
 function take(d){S=d;if(!S.ft)S.ft=[];if(!S.sub)S.sub=[];S.f.forEach(f=>f.h.forEach(x=>{if(!x.m)x.m=MS[0]}));localStorage.rt3=JSON.stringify(S);ex=se=-1;draw()}
@@ -128,7 +133,7 @@ async function push(){
    delete localStorage.rtdirty;
    let r;try{r=await req('PUT',{v:+localStorage.rtv||0,data:S})}catch(e){localStorage.rtdirty=1;throw e}
    if(r.status===409){localStorage.rt3_backup=localStorage.rt3;await pull();alert('This was changed on another device. The latest data is now shown. Please make your last change again.');break}
-   if(r.status===401){localStorage.rtdirty=1;signIn(false,'Please sign in again.');break}
+   if(r.status===401){localStorage.rtdirty=1;apart();busy=false;return}
    if(!r.ok){localStorage.rtdirty=1;throw 0}
    localStorage.rtv=(await r.json()).v;note('')}
  }catch(e){note('Not saved online yet. It is safe on this device and will be sent when you are back online.',1)}
@@ -137,25 +142,12 @@ async function pull(){
  const j=await (await req('GET')).json();
  localStorage.rtv=j.v;delete localStorage.rtdirty;
  if(j.data)take(j.data)}
-// Signing in is needed once on each device; the number is remembered there.
-function signIn(setup,msg){
- m.style.display=nav.style.display='none';
- const box=(id,label)=>`<label style="display:grid;gap:4px">${label}<input class="in" id="${id}" type="tel" inputmode="tel" autocomplete="tel" required></label>`;
- note(`<form id="pf" style="display:grid;gap:10px;max-width:340px"><b style="font-size:18px">Sign in to Reading Tree</b>${box('ph','Your phone number')}${setup?box('ph2','Type it again')+'<span>This will be the only number that can open Reading Tree.</span>':''}<button class="bt">Open</button><span class="lo" id="pm">${msg||''}</span></form>`);
- document.getElementById('pf').onsubmit=async e=>{e.preventDefault();
-  const say=x=>document.getElementById('pm').textContent=x,num=id=>document.getElementById(id).value.replace(/\D/g,'').slice(-10),v=num('ph');
-  if(v.length!==10)return say('Please enter a 10-digit phone number.');
-  if(setup&&v!==num('ph2'))return say('The two numbers do not match.');
-  localStorage.rtphone=v;
-  try{const r=await req('POST');if(!r.ok){delete localStorage.rtphone;const j=await r.json();return say(j.error||'Please try again.')}}catch(x){delete localStorage.rtphone;return say('Could not connect. Please try again.')}
-  start()}}
-const open_=()=>{m.style.display=nav.style.display=''};
 async function start(){
  let r,j;
- try{r=await req('GET');j=await r.json()}catch(e){open_();if(localStorage.rtv){online=true;note('You are offline. Changes stay on this device until you are back online.',1)}return}
- if(r.status===401)return signIn(j.setup,j.error);
- if(r.status===429){note(j.error,1);m.style.display=nav.style.display='none';return}
- open_();
+ try{r=await req('GET');j=await r.json()}catch(e){if(localStorage.rtv){online=true;note('You are offline. Changes stay on this device until you are back online.',1)}return}
+ if(r.status===401){
+  if(!j.open||robot())return apart();
+  try{if(!(await req('POST')).ok)return apart();r=await req('GET');j=await r.json()}catch(e){return}}
  if(!r.ok){note('Could not reach the database. Please refresh in a minute.',1);return}
  if(j.off){note('Saved only in this browser. The online database is not connected yet.',1);return}
  online=true;note('');

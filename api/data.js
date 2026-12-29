@@ -1,6 +1,4 @@
 // Reading Tree data, shared across devices. Off until a database is connected.
-const crypto = require('crypto');
-
 let sql = null, ready = null;
 function connect() {
   const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
@@ -17,9 +15,8 @@ function connect() {
 async function init() {
   if (!ready) {
     ready = (async () => {
-      // The first phone number to sign in becomes the only one that can.
-      await sql(`CREATE TABLE IF NOT EXISTS rt_owner(id int PRIMARY KEY, h text NOT NULL)`);
-      await sql(`CREATE TABLE IF NOT EXISTS rt_wrong(ip text NOT NULL, at timestamptz NOT NULL DEFAULT now())`);
+      // Devices that have joined. Nobody types anything: a device joins by opening the link.
+      await sql(`CREATE TABLE IF NOT EXISTS rt_devices(id text PRIMARY KEY, at timestamptz NOT NULL DEFAULT now())`);
       await sql(`CREATE TABLE IF NOT EXISTS rt_data(id int PRIMARY KEY, v int NOT NULL, data text NOT NULL)`);
       // Earlier copies are kept, so a bad save can be undone.
       await sql(`CREATE TABLE IF NOT EXISTS rt_history(v int NOT NULL, data text NOT NULL, at timestamptz NOT NULL DEFAULT now())`);
@@ -40,23 +37,16 @@ module.exports = async (req, res) => {
     if (!sql) return send(200, { off: true });
     await init();
 
-    const phone = String(req.headers['x-phone'] || '').replace(/\D/g, '').slice(-10);
-    const owner = async () => (await sql(`SELECT h FROM rt_owner WHERE id=1`))[0];
-    let saved = await owner();
-    if (phone.length !== 10) return send(401, { setup: !saved });
-    const ip = String(req.headers['x-real-ip'] || '');
-    const wrong = (await sql(`SELECT count(*)::int AS c FROM rt_wrong WHERE ip=$1 AND at > now() - interval '10 minutes'`, [ip]))[0].c;
-    if (wrong >= 8) return send(429, { error: 'Too many tries. Please wait 10 minutes.' });
-    const hash = (salt) => salt + ':' + crypto.scryptSync(phone, salt, 32).toString('hex');
-    if (!saved) {
-      // Only the sign-in form may set the number.
-      if (req.method !== 'POST') return send(401, { setup: true });
-      await sql(`INSERT INTO rt_owner(id,h) VALUES(1,$1) ON CONFLICT (id) DO NOTHING`, [hash(crypto.randomBytes(16).toString('hex'))]);
-      saved = await owner();
-    }
-    if (hash(saved.h.split(':')[0]) !== saved.h) {
-      await sql(`INSERT INTO rt_wrong(ip) VALUES($1)`, [ip]);
-      return send(401, { error: 'This number does not open Reading Tree.' });
+    // Room for a few devices, open for a few days after the first one. Later visitors get no records.
+    const id = String(req.headers['x-device'] || '');
+    if (!/^[0-9a-f]{48}$/.test(id)) return send(401, {});
+    const known = async () => (await sql(`SELECT 1 AS x FROM rt_devices WHERE id=$1`, [id])).length > 0;
+    if (!(await known())) {
+      const d = (await sql(`SELECT count(*)::int AS c, COALESCE(bool_or(at < now() - interval '3 days'), false) AS old FROM rt_devices`))[0];
+      if (d.c >= 3 || d.old) return send(401, {});
+      if (req.method !== 'POST') return send(401, { open: true });
+      await sql(`INSERT INTO rt_devices(id) SELECT $1::text WHERE (SELECT count(*) FROM rt_devices) < 3 ON CONFLICT DO NOTHING`, [id]);
+      if (!(await known())) return send(401, {});
     }
     if (req.method === 'POST') return send(200, { ok: true });
 
