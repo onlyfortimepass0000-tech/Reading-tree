@@ -1,4 +1,4 @@
-// Reading Tree data, shared across devices. Off until a database and STOCK_PIN are set.
+// Reading Tree data, shared across devices. Off until a database and STOCK_KEY are set.
 const crypto = require('crypto');
 
 let sql = null, ready = null;
@@ -20,7 +20,6 @@ async function init() {
       await sql(`CREATE TABLE IF NOT EXISTS rt_data(id int PRIMARY KEY, v int NOT NULL, data text NOT NULL)`);
       // Earlier copies are kept, so a bad save can be undone.
       await sql(`CREATE TABLE IF NOT EXISTS rt_history(v int NOT NULL, data text NOT NULL, at timestamptz NOT NULL DEFAULT now())`);
-      await sql(`CREATE TABLE IF NOT EXISTS rt_tries(at timestamptz NOT NULL DEFAULT now())`);
     })().catch((e) => { ready = null; throw e; });
   }
   return ready;
@@ -34,18 +33,14 @@ module.exports = async (req, res) => {
     res.end(JSON.stringify(body));
   };
   try {
-    const pin = String(process.env.STOCK_PIN || '').trim();
+    const key = String(process.env.STOCK_KEY || '').trim();
     sql = sql || connect();
-    if (!sql || !pin) return send(200, { off: true, database: !!sql, pin: !!pin });
+    if (!sql || !key) return send(200, { off: true, database: !!sql, key: !!key });
     await init();
 
-    const bad = (await sql(`SELECT count(*)::int AS c FROM rt_tries WHERE at > now() - interval '10 minutes'`))[0].c;
-    if (bad >= 10) return send(429, { error: 'Too many wrong PINs. Try again in 10 minutes.' });
+    // The key is long and random and travels in the private link, so there is nothing to type or guess.
     const hash = (s) => crypto.createHash('sha256').update(s).digest();
-    if (!crypto.timingSafeEqual(hash(String(req.headers['x-pin'] || '')), hash(pin))) {
-      if (req.headers['x-pin']) await sql(`INSERT INTO rt_tries DEFAULT VALUES`);
-      return send(401, { error: 'Wrong PIN.' });
-    }
+    if (!crypto.timingSafeEqual(hash(String(req.headers['x-key'] || '')), hash(key))) return send(401, { error: 'Private link needed.' });
 
     const current = async () => (await sql(`SELECT v,data FROM rt_data WHERE id=1`))[0];
     if (req.method === 'GET') {
