@@ -126,7 +126,7 @@ const apart=()=>{online=false;note('Saved only on this device. It is not one of 
 const req=(method,body)=>fetch('/api/data',{method,headers:{'content-type':'application/json','x-device':localStorage.rtdev},body:body&&JSON.stringify(body)});
 // Something a person has entered, not just the starting book list.
 const used=d=>!!(d&&(d.f.length||(d.sub||[]).length||d.l.length));
-function take(d){S=d;if(!S.ft)S.ft=[];if(!S.sub)S.sub=[];S.f.forEach(f=>f.h.forEach(x=>{if(!x.m)x.m=MS[0]}));localStorage.rt3=JSON.stringify(S);ex=se=-1;draw()}
+function take(d){S=d;if(!S.ft)S.ft=[];if(!S.sub)S.sub=[];S.f.forEach(f=>f.h.forEach(x=>{if(!x.m)x.m=MS[0]}));const s=JSON.stringify(S);if(s===localStorage.rt3)return;localStorage.rt3=s;ex=se=-1;draw()}
 async function push(){
  if(busy)return;busy=true;
  try{while(localStorage.rtdirty){
@@ -142,9 +142,20 @@ async function pull(){
  const j=await (await req('GET')).json();
  localStorage.rtv=j.v;delete localStorage.rtdirty;
  if(j.data)take(j.data)}
-async function start(){
+// Phones often drop one request, for example just after switching apps, so try a few times.
+async function fetchData(){
+ for(let i=0;;i++){
+  try{const r=await req('GET');return[r,await r.json()]}
+  catch(e){if(i===3)throw e;await new Promise(f=>setTimeout(f,700*(i+1)))}}}
+const typing=()=>m.contains(document.activeElement)||[...m.querySelectorAll('input:not([type=date]),textarea')].some(i=>i.value!==i.defaultValue);
+let again,starting=false;
+async function start(){if(starting)return;starting=true;clearTimeout(again);try{await connect()}finally{starting=false}}
+async function connect(){
  let r,j;
- try{r=await req('GET');j=await r.json()}catch(e){if(localStorage.rtv){online=true;note('You are offline. Changes stay on this device until you are back online.',1)}return}
+ try{[r,j]=await fetchData()}catch(e){
+  if(localStorage.rtv)online=true;
+  note('Could not connect just now. Your entries are safe on this device. <button class="bt" onclick="start()">Try again</button>',1);
+  const later=()=>{again=setTimeout(()=>{if(document.hidden||typing())later();else start()},15000)};later();return}
  if(r.status===401){
   if(!j.open||robot())return apart();
   try{if(!(await req('POST')).ok)return apart();r=await req('GET');j=await r.json()}catch(e){return}}
