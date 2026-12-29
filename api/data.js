@@ -1,4 +1,4 @@
-// Reading Tree data, shared across devices. Off until a database and STOCK_KEY are set.
+// Reading Tree data, shared across devices. Off until a database is connected.
 const crypto = require('crypto');
 
 let sql = null, ready = null;
@@ -17,6 +17,9 @@ function connect() {
 async function init() {
   if (!ready) {
     ready = (async () => {
+      // The first phone number to sign in becomes the only one that can.
+      await sql(`CREATE TABLE IF NOT EXISTS rt_owner(id int PRIMARY KEY, h text NOT NULL)`);
+      await sql(`CREATE TABLE IF NOT EXISTS rt_wrong(ip text NOT NULL, at timestamptz NOT NULL DEFAULT now())`);
       await sql(`CREATE TABLE IF NOT EXISTS rt_data(id int PRIMARY KEY, v int NOT NULL, data text NOT NULL)`);
       // Earlier copies are kept, so a bad save can be undone.
       await sql(`CREATE TABLE IF NOT EXISTS rt_history(v int NOT NULL, data text NOT NULL, at timestamptz NOT NULL DEFAULT now())`);
@@ -33,14 +36,29 @@ module.exports = async (req, res) => {
     res.end(JSON.stringify(body));
   };
   try {
-    const key = String(process.env.STOCK_KEY || '').trim();
     sql = sql || connect();
-    if (!sql || !key) return send(200, { off: true, database: !!sql, key: !!key });
+    if (!sql) return send(200, { off: true });
     await init();
 
-    // The key is long and random and travels in the private link, so there is nothing to type or guess.
-    const hash = (s) => crypto.createHash('sha256').update(s).digest();
-    if (!crypto.timingSafeEqual(hash(String(req.headers['x-key'] || '')), hash(key))) return send(401, { error: 'Private link needed.' });
+    const phone = String(req.headers['x-phone'] || '').replace(/\D/g, '').slice(-10);
+    const owner = async () => (await sql(`SELECT h FROM rt_owner WHERE id=1`))[0];
+    let saved = await owner();
+    if (phone.length !== 10) return send(401, { setup: !saved });
+    const ip = String(req.headers['x-real-ip'] || '');
+    const wrong = (await sql(`SELECT count(*)::int AS c FROM rt_wrong WHERE ip=$1 AND at > now() - interval '10 minutes'`, [ip]))[0].c;
+    if (wrong >= 8) return send(429, { error: 'Too many tries. Please wait 10 minutes.' });
+    const hash = (salt) => salt + ':' + crypto.scryptSync(phone, salt, 32).toString('hex');
+    if (!saved) {
+      // Only the sign-in form may set the number.
+      if (req.method !== 'POST') return send(401, { setup: true });
+      await sql(`INSERT INTO rt_owner(id,h) VALUES(1,$1) ON CONFLICT (id) DO NOTHING`, [hash(crypto.randomBytes(16).toString('hex'))]);
+      saved = await owner();
+    }
+    if (hash(saved.h.split(':')[0]) !== saved.h) {
+      await sql(`INSERT INTO rt_wrong(ip) VALUES($1)`, [ip]);
+      return send(401, { error: 'This number does not open Reading Tree.' });
+    }
+    if (req.method === 'POST') return send(200, { ok: true });
 
     const current = async () => (await sql(`SELECT v,data FROM rt_data WHERE id=1`))[0];
     if (req.method === 'GET') {
