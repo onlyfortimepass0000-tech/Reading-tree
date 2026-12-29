@@ -116,9 +116,12 @@ function draw(){
 draw();
 // Shared database. Until it is set up, everything stays in this browser as before.
 let online=false,busy=false;
+// The private link ends in #k=... . It is remembered, so the plain address works on this device afterwards.
+const readKey=()=>{const k=location.hash.match(/^#k=([\w-]+)/);if(k)localStorage.rtkey=k[1]};
+readKey();addEventListener('hashchange',()=>{readKey();start()});
 const bar=document.getElementById('sync');
 const note=(h,bad)=>{bar.innerHTML=h?`<div class="c ${bad?'w':''}" style="margin-top:12px">${h}</div>`:''};
-const req=(method,body)=>fetch('/api/data',{method,headers:{'content-type':'application/json','x-pin':localStorage.rtpin||''},body:body&&JSON.stringify(body)});
+const req=(method,body)=>fetch('/api/data',{method,headers:{'content-type':'application/json','x-key':localStorage.rtkey||''},body:body&&JSON.stringify(body)});
 // Something a person has entered, not just the starting book list.
 const used=d=>!!(d&&(d.f.length||(d.sub||[]).length||d.l.length));
 function take(d){S=d;if(!S.ft)S.ft=[];if(!S.sub)S.sub=[];S.f.forEach(f=>f.h.forEach(x=>{if(!x.m)x.m=MS[0]}));localStorage.rt3=JSON.stringify(S);ex=se=-1;draw()}
@@ -128,7 +131,7 @@ async function push(){
    delete localStorage.rtdirty;
    let r;try{r=await req('PUT',{v:+localStorage.rtv||0,data:S})}catch(e){localStorage.rtdirty=1;throw e}
    if(r.status===409){localStorage.rt3_backup=localStorage.rt3;await pull();alert('This was changed on another device. The latest data is now shown. Please make your last change again.');break}
-   if(r.status===401){localStorage.rtdirty=1;askPin('Please enter the PIN again.');break}
+   if(r.status===401){localStorage.rtdirty=1;needLink();break}
    if(!r.ok){localStorage.rtdirty=1;throw 0}
    localStorage.rtv=(await r.json()).v;note('')}
  }catch(e){note('Not saved online yet. It is safe on this device and will be sent when you are back online.',1)}
@@ -137,16 +140,14 @@ async function pull(){
  const j=await (await req('GET')).json();
  localStorage.rtv=j.v;delete localStorage.rtdirty;
  if(j.data)take(j.data)}
-function askPin(msg){
+function needLink(){
  m.style.display=nav.style.display='none';
- note(`<form id="pf" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b style="font-size:18px;flex-basis:100%">Enter the Reading Tree PIN</b><input class="in" id="pin" type="password" inputmode="numeric" autocomplete="current-password" required><button class="bt">Open</button><span class="lo" style="flex-basis:100%">${msg||''}</span></form>`);
- document.getElementById('pf').onsubmit=e=>{e.preventDefault();localStorage.rtpin=document.getElementById('pin').value;start()}}
+ note('<b style="font-size:18px">Please open your private Reading Tree link</b><span style="display:block">This page holds children\'s details, so it opens only from the private link you were given.</span>')}
 const open_=()=>{m.style.display=nav.style.display=''};
 async function start(){
  let r,j;
  try{r=await req('GET');j=await r.json()}catch(e){open_();if(localStorage.rtv){online=true;note('You are offline. Changes stay on this device until you are back online.',1)}return}
- if(r.status===401)return askPin(localStorage.rtpin?j.error:'');
- if(r.status===429)return askPin(j.error);
+ if(r.status===401)return needLink();
  open_();
  if(!r.ok){note('Could not reach the database. Please refresh in a minute.',1);return}
  if(j.off){note('Saved only in this browser. The online database is not connected yet.',1);return}
